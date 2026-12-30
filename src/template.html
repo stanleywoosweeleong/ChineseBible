@@ -1,0 +1,118 @@
+<style>
+:root{--bg:#F7F1E3;--page:#FBF6EA;--ink:#1C1511;--red:#9A2A1E;--deep:#231A15;--line:#D8C8AC;--k:1;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{font-size:calc(17px*var(--k));-webkit-text-size-adjust:100%;background:var(--bg);touch-action:manipulation}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:500 1rem/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}button{cursor:pointer;-webkit-appearance:none;appearance:none}
+[hidden]{display:none!important}h2,h3,p{margin:0}
+:focus-visible{outline:3px solid #1F5FA8;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.head{position:sticky;top:0;z-index:20;background:var(--deep);color:#FBF6EA;padding-top:env(safe-area-inset-top,0px)}
+.top{display:flex;align-items:center;gap:6px;padding:7px 10px;font-size:17px}
+.top img{width:36px;height:36px;flex:none;border-radius:7px}
+.top b{flex:1;font-size:min(21px,4.6vw);line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top button{flex:none;min-width:46px;height:42px;padding:0 8px;border:1.5px solid rgba(251,246,234,.6);border-radius:8px;background:none;font-weight:700;display:flex;align-items:center;justify-content:center}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;padding:0 10px 8px;font-size:16px}
+.bar button{height:46px;border:0;border-radius:8px;background:#FBF6EA;color:var(--ink);font-weight:700;padding:0 10px;line-height:1.15}
+.bar button[aria-expanded=true]{background:#F0C98A}
+.seg{display:flex;border-radius:8px;overflow:hidden;background:#FBF6EA}
+.bar .seg button{border-radius:0;padding:0 9px;background:none;display:flex;align-items:center;gap:5px}
+.bar .seg button[aria-pressed=true]{background:var(--red);color:#fff}
+.seg svg{width:17px;height:17px;flex:none}
+@media(max-width:430px){.seg svg{display:none}}
+</style>
+<div class="head" id="head">
+ <header class="top"><img alt="" src="__ICON__"><b data-t="app"></b>
+  <button type="button" id="langBtn" aria-haspopup="dialog"></button><button type="button" id="sizeBtn" data-l="size">Aa</button>
+  <button type="button" id="shareBtn" aria-haspopup="dialog" data-l="share"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.500l-6.800 4"/></svg></button></header>
+ <div class="bar"><button type="button" id="refBtn" aria-expanded="false"></button><button type="button" id="penBtn" aria-expanded="false"></button>
+  <div class="seg" role="group" data-l="dir"><button type="button" data-dir="v"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" aria-hidden="true"><path d="M19 3v18M12 3v18M5 3v11"/></svg><span data-t="v"></span></button><button type="button" data-dir="h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h11"/></svg><span data-t="h"></span></button></div></div>
+</div>
+<style>
+.text{color:var(--ink);font-weight:400;line-break:strict;font-synthesis:none}
+.text h2{font-weight:400;color:var(--red)}
+.v{cursor:pointer}.v.on{background:#F3DDAE}
+.n{font:700 .48em/0 system-ui,sans-serif;color:var(--red);font-style:normal}
+.s{text-decoration:underline dotted 2px #8A7458}
+.gone{font:500 .55em/0 system-ui,"PingFang TC","Noto Sans TC",sans-serif;color:#5C4A38}
+.mark .b{color:#B0431C}.mark .f{color:#1F5FA8}
+/* vertical: a printed leaf, one page at a time */
+main{flex:1;display:flex;flex-direction:column;width:100%}main>*{width:100%}#V{padding:10px;margin:auto 0;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.leaf{margin:0 auto;border:3px solid var(--red);padding:5px;background:var(--page)}
+.leaf>div{border:1px solid var(--red);overflow:hidden;position:relative}
+#Vt{position:absolute;top:0;right:0;writing-mode:vertical-rl;background-image:repeating-linear-gradient(to left,transparent 0,transparent calc(var(--lh) - 1px),#E0B8A4 calc(var(--lh) - 1px),#E0B8A4 var(--lh));transition:transform .28s ease-out}
+#Vt.drag{transition:none}
+#Vt h2{font-size:1.12em;padding-block-start:0}
+#Vt .n,#Vt .gone{line-height:0}#Vt .n{text-combine-upright:all;margin-block:0;margin-inline:.12em}
+#Vt .s{text-underline-position:right}
+/* horizontal */
+#H{max-width:860px;margin:0 auto;padding:18px 18px 24px}
+#H h2{text-align:center;font-size:1.25em;margin-bottom:.4em}
+#H .n{vertical-align:.55em;margin:0 .15em}
+#H .v{border-radius:4px}
+.pager{position:sticky;bottom:0;z-index:15;background:var(--bg);border-top:1.5px solid var(--line);display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;padding:7px 10px calc(7px + env(safe-area-inset-bottom,0px));font-size:17px;font-weight:700}
+.pager button{height:50px;font-size:min(17px,4.3vw);padding:0 6px;border:2px solid var(--deep);border-radius:9px;background:var(--page);font-weight:700;line-height:1.1}
+.pager button.main{background:var(--deep);color:#FBF6EA}
+.pager button:disabled{opacity:.3}
+.pager span{min-width:4.2em;text-align:center}
+.wait{display:grid;place-content:center;gap:12px;text-align:center;min-height:60vh;padding:20px;font-weight:700}
+.wait i{display:block;width:min(260px,70vw);height:12px;border-radius:6px;background:#E6D9BF;overflow:hidden}
+.wait i::after{content:"";display:block;height:100%;width:var(--p,0%);background:var(--red)}
+</style>
+<main id="main">
+ <div class="wait" id="wait" role="status"><span id="waitT"></span><i id="waitP"></i><button type="button" class="go" id="retry" data-t="retry" hidden></button></div>
+ <div id="V" hidden><div class="leaf"><div id="Vb"><div id="Vt" class="text" lang="zh-Hant"></div></div></div></div>
+ <article id="H" class="text" lang="zh-Hant" hidden></article>
+</main>
+<div class="pager" id="pager" hidden><button type="button" id="pL"></button><span id="pN" role="status"></span><button type="button" id="pR"></button></div>
+<style>
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(28,21,17,.62);display:flex;align-items:center;justify-content:center;padding:10px}
+.card{position:relative;background:var(--page);border-radius:14px;width:100%;max-width:560px;max-height:94vh;max-height:94dvh;overflow:auto;overscroll-behavior:contain;padding:14px;display:flex;flex-direction:column;gap:12px}
+.card h2{font-size:1.25rem;line-height:1.25;padding-right:46px;color:var(--red)}
+.x{position:absolute;top:6px;right:6px;width:46px;height:46px;border:0;background:none;font-size:30px;line-height:1}
+.g{display:grid;gap:7px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g6{grid-template-columns:repeat(auto-fill,minmax(52px,1fr))}
+.b1{border:1.5px solid var(--line);border-radius:8px;background:#fff;min-height:48px;padding:6px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+.b1[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.go{min-height:50px;border-radius:10px;border:2px solid var(--red);background:var(--red);color:#fff;font-weight:700;padding:8px 12px;display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;line-height:1.2}
+.go.alt{background:#fff;color:var(--red)}.go.wa{background:#0F7A3D;border-color:#0F7A3D}
+.find{display:grid;grid-template-columns:1fr auto;gap:7px}
+.find input{height:50px;border:2px solid var(--deep);border-radius:10px;background:#fff;padding:0 12px;font-size:max(16px,1.05rem);width:100%}
+.hit{border:0;border-bottom:1.5px solid var(--line);background:none;text-align:left;padding:9px 2px;line-height:1.5}
+.hit b{color:var(--red)}.hit mark{background:#F3DDAE;color:inherit}
+.pen{border:2px solid var(--line);border-radius:10px;background:#fff;padding:6px 4px 8px;text-align:center;line-height:1.25}
+.pen svg{width:min(76px,100%);height:auto;display:block;margin:0 auto}
+.pen b{display:block;font-size:1.12rem}.pen span{display:block;font-size:.94rem;font-weight:600}
+.pen[aria-pressed=true]{border-color:var(--red);background:var(--red);color:#fff}
+.key span{font-weight:700}.key .kb{color:#B0431C}.key .kf{color:#1F5FA8}
+.qr{background:#fff;padding:10px;border-radius:10px;width:min(220px,60vw);margin:0 auto;border:1.5px solid var(--line)}.qr svg{display:block;width:100%;height:auto}
+.url{padding:8px 10px;border-radius:8px;background:var(--bg);font:600 .9rem/1.4 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}
+.big{font-size:1.2rem;line-height:1.65}
+a.wb{font-weight:700;color:var(--red)}
+details{border-top:1.5px solid var(--line);padding-top:8px}summary{font-weight:700;min-height:40px;cursor:pointer}
+details p{margin-top:8px}
+.first{position:fixed;inset:0;z-index:60;background:var(--deep);color:#FBF6EA;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:24px;text-align:center}
+.first .ttl{width:min(330px,78vw)}.first .ttl svg{display:block;width:100%;height:auto}
+.first p{font-weight:700;font-size:1.15rem;line-height:1.5}
+.first .g3{width:100%;max-width:400px}.first .b1{color:var(--ink);min-height:58px;font-size:1.1rem}
+.toast{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:30;background:#1F5FA8;color:#fff;border:0;border-radius:10px;padding:13px;font-weight:700}
+</style>
+<div class="sheet" id="refDlg" role="dialog" aria-modal="true" aria-labelledby="refT" hidden><div class="card"><button type="button" class="x" data-x data-l="close">×</button><h2 id="refT"></h2>
+ <form class="find" id="find"><input id="q" type="search" enterkeyhint="search" autocomplete="off" data-l="findHint" aria-describedby="findHint"><button class="go" data-t="find"></button></form><p id="findHint" data-t="findHint"></p>
+ <div class="g" id="hits" aria-live="polite" hidden></div>
+ <div class="g g2" id="tests"></div><div class="g g3" id="books"></div><div class="g g6" id="chaps" hidden></div></div></div>
+<div class="sheet" id="penDlg" role="dialog" aria-modal="true" aria-labelledby="penT" hidden><div class="card"><button type="button" class="x" data-x data-l="close">×</button><h2 id="penT" data-t="penT"></h2>
+ <div class="g g3" id="pens"></div><p id="penInfo"></p>
+ <button type="button" class="go alt" id="markBtn"></button><p class="key" id="markKey"></p>
+ <button type="button" class="go alt" id="allBtn" hidden></button>
+ <details><summary data-t="srcT"></summary><div id="src"></div></details></div></div>
+<div class="sheet" id="verDlg" role="dialog" aria-modal="true" aria-labelledby="verT" hidden><div class="card"><button type="button" class="x" data-x data-l="close">×</button><h2 id="verT"></h2><p class="big" id="verP" lang="zh-Hant"></p>
+ <a class="go wa" id="verWa" target="_blank" rel="noopener" href="https://wa.me/" data-t="wa"></a><button type="button" class="go alt" id="verCp" data-t="copyV"></button></div></div>
+<div class="sheet" id="langDlg" role="dialog" aria-modal="true" aria-labelledby="lanT" hidden><div class="card"><button type="button" class="x" data-x data-l="close">×</button><h2 id="lanT" data-t="app"></h2><div class="g g3"><button type="button" class="b1" data-lang="zh">中文</button><button type="button" class="b1" data-lang="en">English</button><button type="button" class="b1" data-lang="ms">Malay</button></div></div></div>
+<div class="sheet" id="shareDlg" role="dialog" aria-modal="true" aria-labelledby="shaT" hidden><div class="card" style="text-align:center"><button type="button" class="x" data-x data-l="close">×</button><h2 id="shaT" data-t="shareT"></h2><div class="qr">__QR__</div><p data-t="scan"></p>
+ <p><span data-t="more"></span> <a class="wb" href="https://woobrothers.my/">Woo Brothers · woobrothers.my</a></p><p class="url" id="url"></p>
+ <a class="go wa" id="shWa" target="_blank" rel="noopener" href="https://wa.me/" data-t="wa"></a><button type="button" class="go alt" id="shCp" data-t="copyL"></button><p data-t="ios"></p></div></div>
+<div class="first" id="first" hidden><div class="ttl">__TITLE__</div><p>书法圣经<br>Calligraphy Bible<br>Alkitab Kaligrafi</p><div class="g g3"><button type="button" class="b1" data-lang="zh">中文</button><button type="button" class="b1" data-lang="en">English</button><button type="button" class="b1" data-lang="ms">Malay</button></div></div>
+<button type="button" class="toast" id="toast" data-t="update" hidden></button>
+<script>
+__JS__
+</script>

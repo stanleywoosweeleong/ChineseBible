@@ -1,0 +1,31 @@
+# 书法圣经 · Calligraphy Bible · Alkitab Kaligrafi
+https://stanleywoosweeleong.github.io/ChineseBible/
+
+The whole Chinese Bible in the hand of one of six masters: 颜真卿, 欧阳询, 柳公权, 赵孟頫, 王羲之, 苏轼. The reader picks the master, and reads 竖排 (top to bottom, right to left, page by page) or 横排 (left to right). Works offline.
+
+## Files
+- `src/` template, script and data. `python3 build.py` writes `index.html` (the app) and `preview.html` (the same without the web app links).
+- `fonts/<master>-<number>.woff2`: each covers all 3,092 characters of the Bible, with upright-page punctuation (`vert`).
+- `text/cuv-1.txt`: `book|chapter|verse|last verse|text`, 31,032 lines. `[ ]` marks words the translators added. A line with no text is a verse number that this edition leaves out.
+- `sw.js`: updates itself. No version to bump.
+
+**To correct a font or the text:** give the file a new number (`yan-2.woff2`, `cuv-2.txt`). Font numbers are `ver` in `src/data.json`; the text name is in `src/app.js`. Then build. Files with an old number are never fetched again by a phone that has them.
+
+## Where the characters come from
+Each font takes the master's own characters first. The rest are built from strokes and parts cut from the same works. In the app, "Show which characters are not his own" marks them.
+
+| Master | His own | Source |
+|---|---|---|
+| 颜真卿 | 741 | 多宝塔碑; 麻姑仙坛记, Tokyo National Museum TB-1372. Another 167 by 何绍基, TB-1328 |
+| 欧阳询 | 479 | 九成宫醴泉铭 TB-75; 皇甫诞碑 TB-1367 |
+| 柳公权 | 494 | 神策军碑; 玄秘塔碑 |
+| 赵孟頫 | 410 | 张总管墓志铭 |
+| 王羲之 | 499 | 集王圣教序 TB-1364, put together in 672 from his characters |
+| 苏轼 | 147 | 寒食帖; 表忠观碑 TB-687 |
+
+Tokyo National Museum images: ColBase (https://colbase.nich.go.jp), cropped and made into fonts. Stroke positions of built characters were guided by Make Me a Hanzi (Arphic Public License) and CJKVI-IDS.
+
+The fonts are still being checked, character by character.
+
+## Bible text
+和合本, 1919, 上帝 edition, traditional characters, from midvash/bible-data. The Hong Kong Bible Society has claimed rights in Hong Kong and Macau.
