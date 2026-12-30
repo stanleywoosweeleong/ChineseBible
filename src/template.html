@@ -10,7 +10,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;-webkit-appearance
 .head{position:sticky;top:0;z-index:20;background:var(--deep);color:#FBF6EA;padding-top:env(safe-area-inset-top,0px)}
 .top{display:flex;align-items:center;gap:6px;padding:7px 10px;font-size:17px}
 .top img{width:36px;height:36px;flex:none;border-radius:7px}
-.top b{flex:1;font-size:min(21px,4.6vw);line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top b{flex:1;font-size:21px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top button{flex:none;min-width:46px;height:42px;padding:0 8px;border:1.5px solid rgba(251,246,234,.6);border-radius:8px;background:none;font-weight:700;display:flex;align-items:center;justify-content:center}
 .bar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;padding:0 10px 8px;font-size:16px}
 .bar button{height:46px;border:0;border-radius:8px;background:#FBF6EA;color:var(--ink);font-weight:700;padding:0 10px;line-height:1.15}
@@ -23,7 +23,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;-webkit-appearance
 </style>
 <div class="head" id="head">
  <header class="top"><img alt="" src="__ICON__"><b data-t="app"></b>
-  <button type="button" id="langBtn" aria-haspopup="dialog"></button><button type="button" id="sizeBtn" data-l="size">Aa</button>
+  <button type="button" id="sizeBtn" data-l="size">Aa</button>
   <button type="button" id="shareBtn" aria-haspopup="dialog" data-l="share"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.500l-6.800 4"/></svg></button></header>
  <div class="bar"><button type="button" id="refBtn" aria-expanded="false"></button><button type="button" id="penBtn" aria-expanded="false"></button>
   <div class="seg" role="group" data-l="dir"><button type="button" data-dir="v"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" aria-hidden="true"><path d="M19 3v18M12 3v18M5 3v11"/></svg><span data-t="v"></span></button><button type="button" data-dir="h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h11"/></svg><span data-t="h"></span></button></div></div>
@@ -90,10 +90,6 @@ main{flex:1;display:flex;flex-direction:column;width:100%}main>*{width:100%}#V{p
 a.wb{font-weight:700;color:var(--red)}
 details{border-top:1.5px solid var(--line);padding-top:8px}summary{font-weight:700;min-height:40px;cursor:pointer}
 details p{margin-top:8px}
-.first{position:fixed;inset:0;z-index:60;background:var(--deep);color:#FBF6EA;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:24px;text-align:center}
-.first .ttl{width:min(330px,78vw)}.first .ttl svg{display:block;width:100%;height:auto}
-.first p{font-weight:700;font-size:1.15rem;line-height:1.5}
-.first .g3{width:100%;max-width:400px}.first .b1{color:var(--ink);min-height:58px;font-size:1.1rem}
 .toast{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:30;background:#1F5FA8;color:#fff;border:0;border-radius:10px;padding:13px;font-weight:700}
 </style>
 <div class="sheet" id="refDlg" role="dialog" aria-modal="true" aria-labelledby="refT" hidden><div class="card"><button type="button" class="x" data-x data-l="close">×</button><h2 id="refT"></h2>
@@ -107,11 +103,9 @@ details p{margin-top:8px}
  <details><summary data-t="srcT"></summary><div id="src"></div></details></div></div>
 <div class="sheet" id="verDlg" role="dialog" aria-modal="true" aria-labelledby="verT" hidden><div class="card"><button type="button" class="x" data-x data-l="close">×</button><h2 id="verT"></h2><p class="big" id="verP" lang="zh-Hant"></p>
  <a class="go wa" id="verWa" target="_blank" rel="noopener" href="https://wa.me/" data-t="wa"></a><button type="button" class="go alt" id="verCp" data-t="copyV"></button></div></div>
-<div class="sheet" id="langDlg" role="dialog" aria-modal="true" aria-labelledby="lanT" hidden><div class="card"><button type="button" class="x" data-x data-l="close">×</button><h2 id="lanT" data-t="app"></h2><div class="g g3"><button type="button" class="b1" data-lang="zh">中文</button><button type="button" class="b1" data-lang="en">English</button><button type="button" class="b1" data-lang="ms">Malay</button></div></div></div>
 <div class="sheet" id="shareDlg" role="dialog" aria-modal="true" aria-labelledby="shaT" hidden><div class="card" style="text-align:center"><button type="button" class="x" data-x data-l="close">×</button><h2 id="shaT" data-t="shareT"></h2><div class="qr">__QR__</div><p data-t="scan"></p>
  <p><span data-t="more"></span> <a class="wb" href="https://woobrothers.my/">Woo Brothers · woobrothers.my</a></p><p class="url" id="url"></p>
  <a class="go wa" id="shWa" target="_blank" rel="noopener" href="https://wa.me/" data-t="wa"></a><button type="button" class="go alt" id="shCp" data-t="copyL"></button><p data-t="ios"></p></div></div>
-<div class="first" id="first" hidden><div class="ttl">__TITLE__</div><p>书法圣经<br>Calligraphy Bible<br>Alkitab Kaligrafi</p><div class="g g3"><button type="button" class="b1" data-lang="zh">中文</button><button type="button" class="b1" data-lang="en">English</button><button type="button" class="b1" data-lang="ms">Malay</button></div></div>
 <button type="button" class="toast" id="toast" data-t="update" hidden></button>
 <script>
 __JS__

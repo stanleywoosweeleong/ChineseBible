@@ -1,8 +1,8 @@
 {
   "id": "/ChineseBible/",
-  "name": "Calligraphy Bible · 书法圣经",
-  "short_name": "Calligraphy Bible",
-  "description": "The Chinese Bible in the hand of six great calligraphers. Works offline.",
+  "name": "书法圣经",
+  "short_name": "书法圣经",
+  "description": "用六大书法家的字读圣经，可离线。",
   "lang": "zh-Hans", "start_url": "./", "scope": "./", "display": "standalone", "orientation": "any",
   "background_color": "#F7F1E3", "theme_color": "#231A15",
   "icons": [
