@@ -14,13 +14,13 @@ for a,b in {"__JS__":js,"__QR__":t("qr.svg"),"__ICON__":"data:image/png;base64,"
     assert a in h,a
     h=h.replace(a,b)
 head=f'''<!DOCTYPE html>
-<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no%s">
-<title>书法圣经</title>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no%s">
+<title>書法聖經</title>
 <meta name="claude:search" content="The whole Chinese Bible (Chinese Union Version, traditional characters) set in fonts made from the writing of six great calligraphers. Choose a master, read top to bottom from the right like an old Chinese book or left to right, find a chapter or word, and share a verse. A calligraphy Bible reader.">
-<meta name="description" content="用六大书法家的字读圣经，可竖排或横排。免费，可离线。Woo Brothers 制作。">
+<meta name="description" content="用六大書法家的字讀聖經，可豎排或橫排。免費，可離線。Woo Brothers 製作。">
 '''
-live=f'''<meta name="theme-color" content="#231A15"><meta property="og:type" content="website"><meta property="og:url" content="{U}"><meta property="og:site_name" content="书法圣经"><meta property="og:title" content="书法圣经"><meta property="og:description" content="用六大书法家的字读圣经，可竖排或横排。"><meta property="og:image" content="{U}icons/calligraphy-bible-preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icons/calligraphy-bible-favicon-96.png"><link rel="apple-touch-icon" href="icons/calligraphy-bible-apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="书法圣经">
+live=f'''<meta name="theme-color" content="#231A15"><meta property="og:type" content="website"><meta property="og:url" content="{U}"><meta property="og:site_name" content="書法聖經"><meta property="og:title" content="書法聖經"><meta property="og:description" content="用六大書法家的字讀聖經，可豎排或橫排。"><meta property="og:image" content="{U}icons/calligraphy-bible-preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icons/calligraphy-bible-favicon-96.png"><link rel="apple-touch-icon" href="icons/calligraphy-bible-apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="書法聖經">
 '''
 (r/"index.html").write_text(head%", viewport-fit=cover"+live+"</head><body>\n"+h+"</body></html>\n",encoding="utf-8")
 (r/"preview.html").write_text(head%""+"</head><body>\n"+h+"</body></html>\n",encoding="utf-8")

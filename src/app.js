@@ -2,11 +2,11 @@
 {
 const URL_="https://stanleywoosweeleong.github.io/ChineseBible/",LIVE=/github\.io$/.test(location.hostname);
 const PENS=__PENS__,NAMES=__NAMES__,CHAPS=__CHAPS__,TEXT="text/cuv-1.txt",LINES=__LINES__;
-const L={app:"书法圣经",size:"字体大小",share:"分享",close:"关闭",dir:"排版方向",v:"竖排",h:"横排",find:"查找",findHint:"输入字词，或章节如“约翰福音 3:16”。",ot:"旧约",nt:"新约",book:"选择书卷",chap:"选择章",
-penT:"选择书法家",info:p=>`${p.zh}（${p.era}）。圣经用字 3,092 个，其中 ${p.own} 个取自他的原作${p.fol?`，${p.fol} 个取自何绍基临写的颜体`:""}，约占经文 ${p.pct}%。其余用同一来源的笔画和偏旁拼成。`,own:n=>`原字 ${n}`,
-markOn:"标出哪些字不是原字",markOff:"不再标出",kb:"红色：拼成的字",kf:"蓝色：何绍基所写",k0:"黑色：原字",all:"下载全部六家，离线可读（约 17 MB）",allGo:(a,b)=>`正在下载 ${a} / ${b}`,allOk:"六家字体已存好，离线可读",srcT:"字的来源",
-next:"下一页",prev:"上一页",nextC:"下一章",prevC:"上一章",loadF:n=>`正在载入${n}的字`,loadT:"正在载入经文",fail:"载入失败，请检查网络。",retry:"再试一次",none:"找不到。请试试更短的词。",hits:(n,m)=>n>m?`共 ${n} 节，先列出 ${m} 节`:`共 ${n} 节`,wa:"用 WhatsApp 分享",copyV:"复制经文",copyL:"复制链接",copied:"已复制",
-shareT:"分享软件",scan:"用手机相机扫描，即可打开。",more:"更多软件：",ios:"iPhone：在 Safari 点“分享”，再点“添加到主屏幕”，离线也能读。",msg:"书法圣经：用六大书法家的字读圣经，可竖排或横排。免费，可离线。",update:"新版本已备好，点这里更新。",cv:"和合本"};
+const L={app:"書法聖經",size:"字體大小",share:"分享",close:"關閉",dir:"排版方向",v:"豎排",h:"橫排",find:"查找",findHint:"輸入字詞，或章節如「約翰福音 3:16」。",ot:"舊約",nt:"新約",book:"選擇書卷",chap:"選擇章",
+penT:"選擇書法家",info:p=>`${p.zh}（${p.era}）。聖經用字 3,092 個，其中 ${p.own} 個取自他的原作${p.fol?`，${p.fol} 個取自何紹基臨寫的顏體`:""}，約佔經文 ${p.pct}%。其餘用同一來源的筆畫和偏旁拼成。`,own:n=>`原字 ${n}`,
+markOn:"標出哪些字不是原字",markOff:"不再標出",kb:"紅色：拼成的字",kf:"藍色：何紹基所寫",k0:"黑色：原字",all:"下載全部六家，離線可讀（約 17 MB）",allGo:(a,b)=>`正在下載 ${a} / ${b}`,allOk:"六家字體已存好，離線可讀",srcT:"字的來源",
+next:"下一頁",prev:"上一頁",nextC:"下一章",prevC:"上一章",loadF:n=>`正在載入${n}的字`,loadT:"正在載入經文",fail:"載入失敗，請檢查網絡。",retry:"再試一次",none:"找不到。請試試更短的詞。",hits:(n,m)=>n>m?`共 ${n} 節，先列出 ${m} 節`:`共 ${n} 節`,wa:"用 WhatsApp 分享",copyV:"複製經文",copyL:"複製連結",copied:"已複製",
+shareT:"分享軟件",scan:"用手機相機掃描，即可打開。",more:"更多軟件：",ios:"iPhone：在 Safari 點「分享」，再點「加入主畫面」，離線也能讀。",msg:"書法聖經：用六大書法家的字讀聖經，可豎排或橫排。免費，可離線。",update:"新版本已備好，點這裏更新。",cv:"和合本"};
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const KEY="calligraphy-bible.";const get=(k,d)=>{try{const v=localStorage.getItem(KEY+k);return v===null?d:JSON.parse(v)}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem(KEY+k,JSON.stringify(v))}catch(e){}};
 const SIZES=[24,30,37,46];
@@ -15,7 +15,7 @@ if(!PENS[S.pen])S.pen="yan";if(!SIZES[S.size])S.size=1;
 let B=null,page=0,pages=1,step=1,ready=false,test=0,pb=0;
 const okAt=a=>Array.isArray(a)&&CHAPS[a[0]-1]>=a[1]&&a[1]>0&&a[2]>0;if(!okAt(S.at))S.at=[43,1,1];
 const fromHash=()=>{const m=/^#(\d+)-(\d+)(?:-(\d+))?$/.exec(location.hash);if(!m)return false;const a=[+m[1],+m[2],+(m[3]||1)];if(!okAt(a))return false;S.at=a;return true};fromHash();
-const name=b=>NAMES.zh[b-1],ref=(b,c,v)=>name(b)+" "+c+(v?":"+v:"");
+const name=b=>NAMES.tc[b-1],ref=(b,c,v)=>name(b)+" "+c+(v?":"+v:"");
 const penName=k=>PENS[k].zh;
 const D="零一二三四五六七八九",num=n=>{let s="";if(n>=100){s="一百";n%=100;if(!n)return s;if(n<10)return s+"零"+D[n];return s+D[n/10|0]+"十"+(n%10?D[n%10]:"")}if(n>=10)return(n>=20?D[n/10|0]:"")+"十"+(n%10?D[n%10]:"");return D[n]};
 
@@ -85,7 +85,7 @@ document.querySelectorAll("[data-dir]").forEach(x=>x.onclick=()=>{if(S.dir===x.d
 const dirs=()=>document.querySelectorAll("[data-dir]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.dir===S.dir));
 
 /* book, chapter, search */
-function books(){$("chaps").hidden=true;$("hits").hidden=true;$("books").hidden=$("tests").hidden=false;$("refT").textContent=L.book;$("tests").innerHTML=[L.ot,L.nt].map((x,i)=>`<button type="button" class="b1" data-test="${i}" aria-pressed="${i===test}">${x}</button>`).join("");$("books").innerHTML=NAMES.zh.map((n,i)=>[n,i+1]).filter(x=>test?x[1]>39:x[1]<40).map(([n,i])=>`<button type="button" class="b1" data-b="${i}" aria-pressed="${i===S.at[0]}">${n}</button>`).join("")}
+function books(){$("chaps").hidden=true;$("hits").hidden=true;$("books").hidden=$("tests").hidden=false;$("refT").textContent=L.book;$("tests").innerHTML=[L.ot,L.nt].map((x,i)=>`<button type="button" class="b1" data-test="${i}" aria-pressed="${i===test}">${x}</button>`).join("");$("books").innerHTML=NAMES.tc.map((n,i)=>[n,i+1]).filter(x=>test?x[1]>39:x[1]<40).map(([n,i])=>`<button type="button" class="b1" data-b="${i}" aria-pressed="${i===S.at[0]}">${n}</button>`).join("")}
 $("refBtn").onclick=()=>{test=S.at[0]>39?1:0;$("q").value="";books();show("refDlg",$("refBtn"))};
 $("tests").onclick=e=>{const b=e.target.closest("[data-test]");if(b){test=+b.dataset.test;books()}};
 $("books").onclick=e=>{const b=e.target.closest("[data-b]");if(!b)return;pb=+b.dataset.b;if(CHAPS[pb-1]===1){shut();open_([pb,1,1]);return}$("refT").textContent=name(pb)+" · "+L.chap;$("books").hidden=$("tests").hidden=true;$("chaps").hidden=false;$("chaps").innerHTML=Array.from({length:CHAPS[pb-1]},(_,i)=>`<button type="button" class="b1" data-c="${i+1}" aria-pressed="${pb===S.at[0]&&i+1===S.at[1]}">${i+1}</button>`).join("");document.querySelector("#refDlg .card").scrollTop=0};
