@@ -4,7 +4,7 @@ const URL_="https://stanleywoosweeleong.github.io/ChineseBible/",LIVE=/github\.i
 const PENS=__PENS__,NAMES=__NAMES__,CHAPS=__CHAPS__,TEXT="text/cuv-1.txt",LINES=__LINES__;
 const L={app:"書法聖經",size:"字體大小",share:"分享",close:"關閉",dir:"排版方向",v:"豎排",h:"橫排",find:"查找",findHint:"輸入字詞，或章節如「約翰福音 3:16」。",ot:"舊約",nt:"新約",book:"選擇書卷",chap:"選擇章",
 penT:"選擇書法家",info:p=>`${p.zh}（${p.era}）。聖經用字 3,092 個，其中 ${p.own} 個取自他的原作${p.fol?`，${p.fol} 個取自何紹基臨寫的顏體`:""}，約佔經文 ${p.pct}%。其餘用同一來源的筆畫和偏旁拼成。`,own:n=>`原字 ${n}`,
-markOn:"標出哪些字不是原字",markOff:"不再標出",kb:"紅色：拼成的字",kf:"藍色：何紹基所寫",k0:"黑色：原字",all:"存好全部六家，切換更快，離線可讀（約 17 MB）",allGo:(a,b)=>`正在下載 ${a} / ${b}`,allOk:"六家字體都已存好，切換不必再載入",srcT:"字的來源",kept:"已存",full:"全螢幕閱讀",out:"退出全螢幕",hintV:"點左邊看下一頁，點右邊看上一頁。點中間可退出。",hintH:"點一下畫面，就可以退出。",
+markOn:"標出哪些字不是原字",markOff:"不再標出",kb:"紅色：拼成的字",kf:"藍色：何紹基所寫",k0:"黑色：原字",all:"存好全部六家，切換更快，離線可讀（約 17 MB）",allGo:(a,b)=>`正在下載 ${a} / ${b}`,allOk:"六家字體都已存好，切換不必再載入",srcT:"字的來源",kept:"已存",full:"全螢幕閱讀",out:"退出全螢幕",
 next:"下一頁",prev:"上一頁",nextC:"下一章",prevC:"上一章",loadF:n=>`正在載入${n}的字`,loadT:"正在載入經文",fail:"載入失敗，請檢查網絡。",retry:"再試一次",none:"找不到。請試試更短的詞。",hits:(n,m)=>n>m?`共 ${n} 節，先列出 ${m} 節`:`共 ${n} 節`,wa:"用 WhatsApp 分享",copyV:"複製經文",copyL:"複製連結",copied:"已複製",
 shareT:"分享軟件",scan:"用手機相機掃描，即可打開。",more:"更多軟件：",ios:"iPhone：在 Safari 點「分享」，再點「加入主畫面」，離線也能讀。",msg:"書法聖經：用六大書法家的字讀聖經，可豎排或橫排。免費，可離線。",update:"新版本已備好，點這裏更新。",cv:"和合本"};
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
@@ -46,7 +46,7 @@ function html(b,c){return`<h2>${chars(NAMES.tc[b-1]+(b===19?"第"+num(c)+"篇":"
 function size(){return SIZES[S.size]}
 function draw(end){
  if(!ready)return;const pen=shown||S.pen;const[b,c,v]=S.at,fs=size(),lh=Math.round(fs*1.62),vert=S.dir==="v";$("wait").hidden=true;$("V").hidden=!vert;$("H").hidden=vert;$("pager").hidden=false;
- document.body.classList.toggle("vert",vert);const el=$(vert?"Vt":"H");$(vert?"H":"Vt").textContent="";el.classList.toggle("mark",S.mark);el.style.fontFamily=`"m-${pen}","PingFang TC","Noto Serif TC",serif`;el.style.fontSize=fs+"px";el.style.lineHeight=lh+"px";
+ document.body.classList.toggle("vert",vert);const el=$(vert?"Vt":"H");$(vert?"H":"Vt").textContent="";el.classList.toggle("mark",S.mark);el.style.fontFamily=`${vert?"mark,":""}"m-${pen}","PingFang TC","Noto Serif TC",serif`;el.style.fontSize=fs+"px";el.style.lineHeight=lh+"px";
  if(vert){
   const q=getComputedStyle($("V")),px=k=>parseFloat(q[k])||0,W=Math.min(innerWidth||360,1280)-px("paddingLeft")-px("paddingRight")-18,H=innerHeight-$("head").offsetHeight-$("pager").offsetHeight-px("paddingTop")-px("paddingBottom")-18,n=Math.max(2,Math.floor(W/lh)),h=Math.max(6,Math.floor(H/fs))*fs;step=n*lh;
   const bx=$("Vb");bx.style.width=step+2+"px";bx.style.height=h+2+"px";bx.parentNode.style.width=step+18+"px";el.style.setProperty("--lh",lh+"px");el.style.height=h+"px";el.style.minWidth=step+"px";
@@ -85,10 +85,13 @@ let rs,iw=innerWidth,ih=innerHeight;addEventListener("resize",()=>{clearTimeout(
 let full=false,lock=null,ot;
 const isFs=()=>document.fullscreenElement||document.webkitFullscreenElement;
 async function awake(on){try{if(on&&!lock&&navigator.wakeLock){const w=await navigator.wakeLock.request("screen");if(full)lock=w;else w.release()}else if(!on&&lock){lock.release();lock=null}}catch(e){}}
-function setFull(on){if(on===full)return;if(ready)S.at[2]=firstV();full=on;$("out").hidden=true;$("note").hidden=true;document.body.classList.toggle("full",on);awake(on);const d=document.documentElement;
+function setFull(on){if(on===full)return;if(ready)S.at[2]=firstV();full=on;strip(false);$("note").hidden=true;document.body.classList.toggle("full",on);awake(on);const d=document.documentElement;
  try{const r=on?(d.requestFullscreen||d.webkitRequestFullscreen||(()=>0)).call(d):isFs()&&(document.exitFullscreen||document.webkitExitFullscreen).call(document);r&&r.catch&&r.catch(()=>{})}catch(e){}
- draw();if(on)tell(S.dir==="v"?L.hintV:L.hintH);else $("fullBtn").focus({preventScroll:true})}
-function askOut(){$("note").hidden=true;$("out").hidden=!$("out").hidden;clearTimeout(ot);ot=setTimeout(()=>$("out").hidden=true,4000)}
+ draw();if(on)strip(true);else $("fullBtn").focus({preventScroll:true})}
+/* three buttons where the taps work: left for on, middle for out, right for back */
+function strip(on){clearTimeout(ot);$("strip").hidden=!on;if(!on)return;$("strip").classList.toggle("one",S.dir==="h");for(const[a,b]of[["fL","pL"],["fR","pR"]]){$(a).textContent=$(b).textContent;$(a).disabled=$(b).disabled}ot=setTimeout(()=>$("strip").hidden=true,3500)}
+const askOut=()=>strip($("strip").hidden);
+$("fL").onclick=()=>{fwd();strip(true)};$("fR").onclick=()=>{back();strip(true)};
 $("fullBtn").onclick=()=>setFull(true);$("out").onclick=()=>setFull(false);
 for(const n of["fullscreenchange","webkitfullscreenchange"])document.addEventListener(n,()=>{if(!isFs()&&full)setFull(false)});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&full){lock=null;awake(true)}});
@@ -97,7 +100,7 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 let sheet=null,from=null;
 function show(id,by){shut();from=by||document.activeElement;sheet=$(id);sheet.hidden=false;by&&by.setAttribute("aria-expanded","true");sheet.querySelector(".x").focus({preventScroll:true});sheet.querySelector(".card").scrollTop=0}
 function shut(){if(!sheet)return;sheet.hidden=true;sheet=null;$("refBtn").setAttribute("aria-expanded","false");$("penBtn").setAttribute("aria-expanded","false");document.querySelectorAll(".v.on").forEach(x=>x.classList.remove("on"));from&&from.focus&&from.focus({preventScroll:true});from=null}
-document.addEventListener("click",e=>{const t=e.target;if(full&&!sheet&&t.closest("main")){if(moved||!ready)return;const x=e.clientX/innerWidth;if(S.dir==="v"&&x<.34)fwd();else if(S.dir==="v"&&x>.66)back();else askOut();return}if(t.closest("[data-x]")||t.classList.contains("sheet")){shut();return}const v=t.closest(".v");if(v&&!moved&&!sheet&&!String(getSelection())){v.classList.add("on");const n=+v.dataset.v,[b,c]=S.at,x=B[b-1][c-1].find(y=>y[0]===n),r=ref(b,c,x[1]>n?n+"-"+x[1]:n),p=x[2].replace(/[\[\]]/g,"");if(!p){v.classList.remove("on");return}$("verT").textContent=r;$("verP").textContent=p;const m=p+"\n"+r+" · "+L.cv+"\n"+URL_+"#"+b+"-"+c+"-"+n;$("verWa").href="https://wa.me/?text="+encodeURIComponent(m);$("verCp").dataset.c=m;$("verCp").textContent=L.copyV;show("verDlg",v)}});
+document.addEventListener("click",e=>{const t=e.target;if(full&&!sheet&&t.closest("main")){if(moved||!ready)return;const x=e.clientX/innerWidth;if(S.dir==="v"&&x<.34){strip(false);fwd()}else if(S.dir==="v"&&x>.66){strip(false);back()}else askOut();return}if(t.closest("[data-x]")||t.classList.contains("sheet")){shut();return}const v=t.closest(".v");if(v&&!moved&&!sheet&&!String(getSelection())){v.classList.add("on");const n=+v.dataset.v,[b,c]=S.at,x=B[b-1][c-1].find(y=>y[0]===n),r=ref(b,c,x[1]>n?n+"-"+x[1]:n),p=x[2].replace(/[\[\]]/g,"");if(!p){v.classList.remove("on");return}$("verT").textContent=r;$("verP").textContent=p;const m=p+"\n"+r+" · "+L.cv+"\n"+URL_+"#"+b+"-"+c+"-"+n;$("verWa").href="https://wa.me/?text="+encodeURIComponent(m);$("verCp").dataset.c=m;$("verCp").textContent=L.copyV;show("verDlg",v)}});
 async function copy(b,s){let ok=false;try{await navigator.clipboard.writeText(s);ok=true}catch(e){const a=document.createElement("textarea");a.value=s;b.after(a);a.select();try{ok=document.execCommand("copy")}catch(e){}a.remove()}if(ok)b.textContent=L.copied}
 $("verCp").onclick=e=>copy(e.target,e.target.dataset.c);$("shCp").onclick=e=>copy(e.target,URL_);
 $("shareBtn").onclick=()=>{$("shCp").textContent=L.copyL;show("shareDlg",$("shareBtn"))};

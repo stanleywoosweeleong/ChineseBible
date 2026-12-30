@@ -10,7 +10,7 @@ for a,b in {"__PENS__":d["pens"],"__NAMES__":d["names"],"__CHAPS__":d["chaps"],"
     assert js.count(a)==1,a
     js=js.replace(a,dump(b))
 h=t("template.html")
-for a,b in {"__JS__":js,"__QR__":t("qr.svg"),"__ICON__":"data:image/png;base64,"+base64.b64encode((r/"icons/calligraphy-bible-favicon-96.png").read_bytes()).decode()}.items():
+for a,b in {"__JS__":js,"__QR__":t("qr.svg"),"__MARK__":t("mark.b64"),"__ICON__":"data:image/png;base64,"+base64.b64encode((r/"icons/calligraphy-bible-favicon-96.png").read_bytes()).decode()}.items():
     assert a in h,a
     h=h.replace(a,b)
 head=f'''<!DOCTYPE html>
