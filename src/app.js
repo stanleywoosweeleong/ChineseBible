@@ -5,7 +5,7 @@ const PENS=__PENS__,NAMES=__NAMES__,CHAPS=__CHAPS__,TEXT="text/cuv-1.txt",LINES=
 const L={app:"書法聖經",size:"字體大小",share:"分享",close:"關閉",opt:"閱讀設定",look:"底色",day:"日間",ngt:"夜間",bm:"書籤",bmAdd:"加入書籤",bmDel:"移除書籤",bmNone:"還沒有書籤。點經文裏的一節，再點「加入書籤」。",dir:"排版",v:"豎排",h:"橫排",find:"查找",findHint:"輸入字詞，或章節如「約翰福音 3:16」。",ot:"舊約",nt:"新約",book:"選擇書卷",chap:"選擇章",
 penT:"選擇書法家",info:p=>`${p.zh}（${p.era}）。聖經用字 3,092 個，其中 ${p.own} 個取自他的原作${p.fol?`，${p.fol} 個取自何紹基臨寫的顏體`:""}，約佔經文 ${p.pct}%。其餘用同一來源的筆畫和偏旁拼成。`,own:n=>`原字 ${n}`,
 markOn:"標出哪些字不是原字",markOff:"不再標出",kb:"紅色：拼成的字",kf:"藍色：何紹基所寫",k0:"黑色：原字",all:"存好全部六家，切換更快，離線可讀（約 17 MB）",allGo:(a,b)=>`正在下載 ${a} / ${b}`,allOk:"六家字體都已存好，切換不必再載入",srcT:"字的來源",kept:"已存",full:"全螢幕閱讀",out:"退出全螢幕",tipL:"‹ 下一頁",tipM:"點中間退出",tipR:"上一頁 ›",tipH:"點畫面退出",
-next:"下一頁",prev:"上一頁",nextC:"下一章",prevC:"上一章",loadF:n=>`正在載入${n}的字`,loadT:"正在載入經文",fail:"載入失敗，請檢查網絡。",retry:"再試一次",none:"找不到。請試試更短的詞。",hits:(n,m)=>n>m?`共 ${n} 節，先列出 ${m} 節`:`共 ${n} 節`,wa:"用 WhatsApp 分享",copyV:"複製經文",copyL:"複製連結",copied:"已複製",
+next:"下一頁",prev:"上一頁",nextC:"下一章",prevC:"上一章",loadF:n=>`正在載入${n}的字`,loadT:"正在載入經文",fail:"載入失敗，請檢查網絡。",retry:"再試一次",none:"找不到。請試試更短的詞。",hits:(n,m)=>n>m?`共 ${n} 節，先列出 ${m} 節`:`共 ${n} 節`,wa:"用 WhatsApp 分享",waT:"只傳文字",pic:n=>`傳送${n}書法圖片`,picHold:"長按圖片，即可儲存或傳送。",picDl:"下載圖片",picBy:n=>`${n}書體 · 書法聖經`,copyV:"複製經文",copyL:"複製連結",copied:"已複製",
 shareT:"分享軟件",scan:"用手機相機掃描，即可打開。",more:"更多軟件：",ios:"iPhone：在 Safari 點「分享」，再點「加入主畫面」，離線也能讀。",msg:"書法聖經：用六大書法家的字讀聖經，可豎排或橫排。免費，可離線。",update:"新版本已備好，點這裏更新。",cv:"和合本"};
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const KEY="calligraphy-bible.";const get=(k,d)=>{try{const v=localStorage.getItem(KEY+k);return v===null?d:JSON.parse(v)}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem(KEY+k,JSON.stringify(v))}catch(e){}};
@@ -103,7 +103,34 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 let sheet=null,from=null;
 function show(id,by){shut();from=by||document.activeElement;sheet=$(id);sheet.hidden=false;by&&by.setAttribute("aria-expanded","true");sheet.querySelector(".x").focus({preventScroll:true});sheet.querySelector(".card").scrollTop=0}
 function shut(){if(!sheet)return;sheet.hidden=true;sheet=null;$("refBtn").setAttribute("aria-expanded","false");$("penBtn").setAttribute("aria-expanded","false");$("optBtn").setAttribute("aria-expanded","false");document.querySelectorAll(".v.on").forEach(x=>x.classList.remove("on"));from&&from.focus&&from.focus({preventScroll:true});from=null}
-document.addEventListener("click",e=>{const t=e.target;if(full&&!sheet&&t.closest("main")){if(moved||!ready)return;const x=e.clientX/innerWidth;if(S.dir==="v"&&x<.34){hush();fwd()}else if(S.dir==="v"&&x>.66){hush();back()}else askOut();return}if(t.closest("[data-x]")||t.classList.contains("sheet")){shut();return}const v=t.closest(".v");if(v&&!moved&&!sheet&&!String(getSelection())){v.classList.add("on");const n=+v.dataset.v,[b,c]=S.at,x=B[b-1][c-1].find(y=>y[0]===n),r=ref(b,c,x[1]>n?n+"-"+x[1]:n),p=x[2].replace(/[\[\]]/g,"");if(!p){v.classList.remove("on");return}$("verT").textContent=r;$("verP").textContent=p;const m=p+"\n"+r+" · "+L.cv+"\n"+URL_+"#"+b+"-"+c+"-"+n;$("verWa").href="https://wa.me/?text="+encodeURIComponent(m);$("verCp").dataset.c=m;const lab=()=>$("verBm").textContent=isBm(b,c,n)?L.bmDel:L.bmAdd;lab();$("verBm").className="go"+(isBm(b,c,n)?" alt":"");$("verBm").onclick=()=>{setBm(b,c,n,!isBm(b,c,n));shut()};$("verCp").textContent=L.copyV;show("verDlg",v)}});
+document.addEventListener("click",e=>{const t=e.target;if(full&&!sheet&&t.closest("main")){if(moved||!ready)return;const x=e.clientX/innerWidth;if(S.dir==="v"&&x<.34){hush();fwd()}else if(S.dir==="v"&&x>.66){hush();back()}else askOut();return}if(t.closest("[data-x]")||t.classList.contains("sheet")){shut();return}const v=t.closest(".v");if(v&&!moved&&!sheet&&!String(getSelection())){v.classList.add("on");const n=+v.dataset.v,[b,c]=S.at,x=B[b-1][c-1].find(y=>y[0]===n),r=ref(b,c,x[1]>n?n+"-"+x[1]:n),p=x[2].replace(/[\[\]]/g,"");if(!p){v.classList.remove("on");return}$("verT").textContent=r;$("verP").textContent=p;const m=p+"\n"+r+" · "+L.cv+"\n"+URL_+"#"+b+"-"+c+"-"+n;$("verWa").href="https://wa.me/?text="+encodeURIComponent(m);$("verCp").dataset.c=m;const lab=()=>$("verBm").textContent=isBm(b,c,n)?L.bmDel:L.bmAdd;lab();$("verBm").className="go"+(isBm(b,c,n)?" alt":"");$("verBm").onclick=()=>{setBm(b,c,n,!isBm(b,c,n));shut()};$("verCp").textContent=L.copyV;setPic(b,c,n,x);show("verDlg",v)}});
+/* a verse as a picture in the master's hand, because a message carries no font */
+const CLOSE="，。、；：！？」』）〕‧",OPEN="「『（〔",TURN="「」『』（）〔〕－…";
+const adv=c=>"，。、」』）〕「『（〔‧".includes(c)?.62:"；：！？".includes(c)?.8:1;
+function rows(t,max){const o=[[]];let n=0;for(const c of t){const a=adv(c);if(n&&(CLOSE.includes(c)?n+a>max+1.3:n+a+(OPEN.includes(c)?1:0)>max)){o.push([]);n=0}o[o.length-1].push([c,n]);n+=a}return o}
+const span=r=>Math.max(...r.map(l=>{const[c,n]=l[l.length-1];return n+adv(c)}));
+function glyph(x,c,X,Y,f,vert){/* X,Y: top left of the cell */
+ const m=x.measureText(c),cx=(m.actualBoundingBoxRight-m.actualBoundingBoxLeft)/2,cy=(m.actualBoundingBoxDescent-m.actualBoundingBoxAscent)/2,a=adv(c)*f;
+ if(a===f&&!(vert&&TURN.includes(c)))return x.fillText(c,X,Y+.88*f);
+ if(!vert)return x.fillText(c,X+a/2-cx,Y+.88*f);
+ if(TURN.includes(c)){x.save();x.translate(X+f/2,Y+a/2);x.rotate(Math.PI/2);x.fillText(c,-cx,.38*f);x.restore();return}
+ x.fillText(c,X+("，。、".includes(c)?.8:.5)*f-cx,Y+("，。、".includes(c)?.2*f:a/2)-cy)}
+function picture(t,r,pen,vert){
+ const W=1080,IN=860,cv=document.createElement("canvas"),x=cv.getContext("2d"),fam=f=>`${f}px "m-${pen}","PingFang TC","Noto Serif TC",serif`,rl=[...r].length;let f=132,L1,H,rf,lh;
+ for(;;f-=4){lh=f*1.5;rf=Math.max(38,f*.56);if(vert){const n=Math.floor((IN-rf*1.8)/lh);let k=4;while(rows(t,k).length>n)k++;L1=rows(t,k);H=Math.max(span(L1)*f,rl*rf,420)}else{L1=rows(t,IN/f-1.3);H=L1.length*lh+rf*1.7}if(H<=1040||f<=44)break}
+ const T=110;cv.width=W;cv.height=Math.round(T+H+76+118);x.fillStyle="#FBF6EA";x.fillRect(0,0,W,cv.height);x.strokeStyle="#9B2A1F";x.lineWidth=8;const FH=T+H+76-40;x.strokeRect(40,40,W-80,FH-4);x.lineWidth=2;x.strokeRect(54,54,W-108,FH-32);
+ x.textAlign="left";x.textBaseline="alphabetic";x.fillStyle="#1C1512";x.font=fam(f);
+ if(vert){const w=(L1.length-1)*lh+f+rf*1.8,R=(W+w)/2;L1.forEach((l,i)=>l.forEach(([c,n])=>glyph(x,c,R-f-i*lh,T+n*f,f,true)));x.fillStyle="#9B2A1F";x.font=fam(rf);[...r].forEach((c,i)=>glyph(x,c,R-w,T+H-(rl-i)*rf,rf,true))}
+ else{const w=span(L1)*f,X=(W-Math.max(w,rl*rf))/2,E=W-X;L1.forEach((l,i)=>l.forEach(([c,n])=>glyph(x,c,X+n*f,T+i*lh,f,false)));x.fillStyle="#9B2A1F";x.font=fam(rf);[...r].forEach((c,i)=>glyph(x,c,E-(rl-i)*rf,T+H-rf,rf,false))}
+ x.textAlign="center";x.fillStyle="#1C1512";const sy='"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif';x.font="600 32px "+sy;x.fillText(L.picBy(PENS[pen].zh),W/2,cv.height-74);x.font="500 25px "+sy;x.fillText(URL_.replace(/^https:\/\/|\/$/g,""),W/2,cv.height-34);
+ return cv}
+let picF,picU;
+function setPic(b,c,n,x){const pen=shown||S.pen,r=NAMES.tc[b-1]+num(c)+(b===19?"篇":"章")+num(n)+(x[1]>n?"至"+num(x[1]):"")+"節",t=x[2].replace(/[\[\]]/g,"");$("verPic").textContent=L.pic(PENS[pen].zh);$("picBox").hidden=true;
+ /* drawn as the window opens, so the phone still counts the tap when the share sheet is asked for */
+ const f=picF=new Promise((ok,no)=>picture(t,r,pen,S.dir==="v").toBlob(z=>z?ok(new File([z],`shufa-${b}-${c}-${n}.jpg`,{type:"image/jpeg"})):no(Error("picture")),"image/jpeg",.93));f.catch(()=>{})}
+$("verPic").onclick=async()=>{let f;try{f=await picF}catch(e){return tell(L.fail)}
+ if(navigator.canShare&&navigator.canShare({files:[f]}))try{await navigator.share({files:[f]});return}catch(e){if(e.name==="AbortError")return}
+ if(picU)URL.revokeObjectURL(picU);picU=URL.createObjectURL(f);$("picImg").src=picU;$("picDl").href=picU;$("picDl").download=f.name;$("picBox").hidden=false;$("picBox").scrollIntoView({block:"nearest"})};
 async function copy(b,s){let ok=false;try{await navigator.clipboard.writeText(s);ok=true}catch(e){const a=document.createElement("textarea");a.value=s;b.after(a);a.select();try{ok=document.execCommand("copy")}catch(e){}a.remove()}if(ok)b.textContent=L.copied}
 $("verCp").onclick=e=>copy(e.target,e.target.dataset.c);$("shCp").onclick=e=>copy(e.target,URL_);
 $("shareBtn").onclick=()=>{$("shCp").textContent=L.copyL;show("shareDlg",$("optBtn"))};
