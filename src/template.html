@@ -49,11 +49,10 @@ main{flex:1;display:flex;flex-direction:column;width:100%}main>*{width:100%}#V{p
 .full .head,.full.vert .pager{display:none}.full .pager{position:static}
 .full #V{padding:max(8px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
 .full #H{padding-top:calc(26px + env(safe-area-inset-top,0px))}
-#strip{position:fixed;left:10px;right:10px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:30;max-width:520px;margin:0 auto;display:grid;grid-template-columns:1fr auto 1fr;gap:8px;font-size:min(17px,4.3vw);animation:up .2s ease-out}
-#strip button{min-height:54px;border:2px solid var(--deep);border-radius:11px;background:var(--page);color:var(--ink);font-weight:700;padding:0 10px;white-space:nowrap;box-shadow:0 3px 14px rgba(28,21,17,.3)}
-#strip #out{background:var(--deep);color:#FBF6EA;padding:0 14px}#strip button:disabled{visibility:hidden}
-#strip.one{grid-template-columns:auto;justify-content:center}#strip.one #out{padding:0 28px}#strip.one button:not(#out){display:none}
-@keyframes up{from{transform:translateY(12px);opacity:0}}
+#out{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;min-height:58px;padding:0 26px;border:0;border-radius:12px;background:var(--deep);color:#FBF6EA;font-weight:700;font-size:1.15rem;white-space:nowrap;box-shadow:0 4px 18px rgba(28,21,17,.4)}
+/* on entering: one line, each word on the side where the tap works; it lets taps through */
+#tip{position:fixed;left:10px;right:10px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:29;max-width:520px;margin:0 auto;display:flex;justify-content:space-between;padding:12px 16px;border-radius:11px;background:var(--deep);color:#FBF6EA;font-weight:700;font-size:min(17px,4.3vw);white-space:nowrap;pointer-events:none}
+#tip.one{justify-content:center}#tip.one span:not(.mid){display:none}
 /* the iPhone leaves this one mark at the side of the column: here it is centred either way */
 @font-face{font-family:mark;src:url(data:font/woff2;base64,__MARK__) format("woff2");unicode-range:U+FF1B}
 /* horizontal */
@@ -118,7 +117,7 @@ details p{margin-top:8px}
 <div class="sheet" id="shareDlg" role="dialog" aria-modal="true" aria-labelledby="shaT" hidden><div class="card" style="text-align:center"><button type="button" class="x" data-x data-l="close">×</button><h2 id="shaT" data-t="shareT"></h2><div class="qr">__QR__</div><p data-t="scan"></p>
  <p><span data-t="more"></span> <a class="wb" href="https://woobrothers.my/">Woo Brothers · woobrothers.my</a></p><p class="url" id="url"></p>
  <a class="go wa" id="shWa" target="_blank" rel="noopener" href="https://wa.me/" data-t="wa"></a><button type="button" class="go alt" id="shCp" data-t="copyL"></button><p data-t="ios"></p></div></div>
-<div id="strip" hidden><button type="button" id="fL"></button><button type="button" id="out" data-t="out"></button><button type="button" id="fR"></button></div>
+<button type="button" id="out" data-t="out" hidden></button><div id="tip" role="status" hidden><span data-t="tipL"></span><span class="mid" data-t="tipM"></span><span data-t="tipR"></span></div>
 <div class="toast" id="note" role="status" style="background:#231A15;text-align:center" hidden></div>
 <button type="button" class="toast" id="toast" data-t="update" hidden></button>
 <script>
