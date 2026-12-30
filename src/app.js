@@ -4,7 +4,7 @@ const URL_="https://stanleywoosweeleong.github.io/ChineseBible/",LIVE=/github\.i
 const PENS=__PENS__,NAMES=__NAMES__,CHAPS=__CHAPS__,TEXT="text/cuv-1.txt",LINES=__LINES__;
 const L={app:"書法聖經",size:"字體大小",share:"分享",close:"關閉",dir:"排版方向",v:"豎排",h:"橫排",find:"查找",findHint:"輸入字詞，或章節如「約翰福音 3:16」。",ot:"舊約",nt:"新約",book:"選擇書卷",chap:"選擇章",
 penT:"選擇書法家",info:p=>`${p.zh}（${p.era}）。聖經用字 3,092 個，其中 ${p.own} 個取自他的原作${p.fol?`，${p.fol} 個取自何紹基臨寫的顏體`:""}，約佔經文 ${p.pct}%。其餘用同一來源的筆畫和偏旁拼成。`,own:n=>`原字 ${n}`,
-markOn:"標出哪些字不是原字",markOff:"不再標出",kb:"紅色：拼成的字",kf:"藍色：何紹基所寫",k0:"黑色：原字",all:"存好全部六家，切換更快，離線可讀（約 17 MB）",allGo:(a,b)=>`正在下載 ${a} / ${b}`,allOk:"六家字體都已存好，切換不必再載入",srcT:"字的來源",kept:"已存",
+markOn:"標出哪些字不是原字",markOff:"不再標出",kb:"紅色：拼成的字",kf:"藍色：何紹基所寫",k0:"黑色：原字",all:"存好全部六家，切換更快，離線可讀（約 17 MB）",allGo:(a,b)=>`正在下載 ${a} / ${b}`,allOk:"六家字體都已存好，切換不必再載入",srcT:"字的來源",kept:"已存",full:"全螢幕閱讀",out:"退出全螢幕",hintV:"點左邊看下一頁，點右邊看上一頁。點中間可退出。",hintH:"點一下畫面，就可以退出。",
 next:"下一頁",prev:"上一頁",nextC:"下一章",prevC:"上一章",loadF:n=>`正在載入${n}的字`,loadT:"正在載入經文",fail:"載入失敗，請檢查網絡。",retry:"再試一次",none:"找不到。請試試更短的詞。",hits:(n,m)=>n>m?`共 ${n} 節，先列出 ${m} 節`:`共 ${n} 節`,wa:"用 WhatsApp 分享",copyV:"複製經文",copyL:"複製連結",copied:"已複製",
 shareT:"分享軟件",scan:"用手機相機掃描，即可打開。",more:"更多軟件：",ios:"iPhone：在 Safari 點「分享」，再點「加入主畫面」，離線也能讀。",msg:"書法聖經：用六大書法家的字讀聖經，可豎排或橫排。免費，可離線。",update:"新版本已備好，點這裏更新。",cv:"和合本"};
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
@@ -22,8 +22,8 @@ const D="零一二三四五六七八九",num=n=>{let s="";if(n>=100){s="一百";
 /* loading, with real progress */
 /* every font and the text stay on the phone after the first load, in the same store that sw.js reads */
 const STORE="calligraphy-bible-files",store=()=>"caches"in self?caches.open(STORE).catch(()=>null):Promise.resolve(null);
-const full=u=>new URL(u,location.href.split(/[?#]/)[0]).href;
-async function bytes(url,total,on){const box=await store(),u=full(url);if(box){const h=await box.match(u).catch(()=>null);if(h){const b=await h.arrayBuffer();if(b.byteLength===total)return b;await box.delete(u).catch(()=>{})}}
+const abs=u=>new URL(u,location.href.split(/[?#]/)[0]).href;
+async function bytes(url,total,on){const box=await store(),u=abs(url);if(box){const h=await box.match(u).catch(()=>null);if(h){const b=await h.arrayBuffer();if(b.byteLength===total)return b;await box.delete(u).catch(()=>{})}}
  const b=await fetched(u,total,on);if(box&&b.byteLength===total)box.put(u,new Response(b.slice(0))).catch(()=>{});return b}
 async function fetched(url,total,on){const r=await fetch(url);if(!r.ok)throw Error(url);if(!r.body)return r.arrayBuffer();const rd=r.body.getReader(),a=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;a.push(value);n+=value.length;on&&on(Math.min(1,n/total))}return new Blob(a).arrayBuffer()}
 const fonts={};
@@ -46,9 +46,9 @@ function html(b,c){return`<h2>${chars(NAMES.tc[b-1]+(b===19?"第"+num(c)+"篇":"
 function size(){return SIZES[S.size]}
 function draw(end){
  if(!ready)return;const pen=shown||S.pen;const[b,c,v]=S.at,fs=size(),lh=Math.round(fs*1.62),vert=S.dir==="v";$("wait").hidden=true;$("V").hidden=!vert;$("H").hidden=vert;$("pager").hidden=false;
- const el=$(vert?"Vt":"H");$(vert?"H":"Vt").textContent="";el.classList.toggle("mark",S.mark);el.style.fontFamily=`"m-${pen}","PingFang TC","Noto Serif TC",serif`;el.style.fontSize=fs+"px";el.style.lineHeight=lh+"px";
+ document.body.classList.toggle("vert",vert);const el=$(vert?"Vt":"H");$(vert?"H":"Vt").textContent="";el.classList.toggle("mark",S.mark);el.style.fontFamily=`"m-${pen}","PingFang TC","Noto Serif TC",serif`;el.style.fontSize=fs+"px";el.style.lineHeight=lh+"px";
  if(vert){
-  const W=Math.min(innerWidth||360,1280)-20-18,H=innerHeight-$("head").offsetHeight-$("pager").offsetHeight-20-18,n=Math.max(2,Math.floor(W/lh)),h=Math.max(6,Math.floor(H/fs))*fs;step=n*lh;
+  const q=getComputedStyle($("V")),px=k=>parseFloat(q[k])||0,W=Math.min(innerWidth||360,1280)-px("paddingLeft")-px("paddingRight")-18,H=innerHeight-$("head").offsetHeight-$("pager").offsetHeight-px("paddingTop")-px("paddingBottom")-18,n=Math.max(2,Math.floor(W/lh)),h=Math.max(6,Math.floor(H/fs))*fs;step=n*lh;
   const bx=$("Vb");bx.style.width=step+2+"px";bx.style.height=h+2+"px";bx.parentNode.style.width=step+18+"px";el.style.setProperty("--lh",lh+"px");el.style.height=h+"px";el.style.minWidth=step+"px";
   el.innerHTML=html(b,c);const cols=Math.round(el.offsetWidth/lh);pages=Math.max(1,Math.ceil(cols/n));page=end?pages-1:v>1?pageOf(v):0;go(page,true)
  }else{el.innerHTML=html(b,c);scrollTo(0,0);if(v>1){const x=el.querySelector(`[data-v="${v}"]`);x&&scrollTo(0,x.getBoundingClientRect().top+scrollY-$("head").offsetHeight-30)}}
@@ -77,15 +77,27 @@ addEventListener("pointermove",e=>{if(!t0||e.pointerId!==t0.id)return;const dx=e
 const up=e=>{if(!t0)return;const{on,dx}=t0;t0=null;$("Vt").classList.remove("drag");if(!on)return;setTimeout(()=>moved=false,60);if(e.type==="pointercancel"||Math.abs(dx)<55){S.dir==="v"&&go(page);return}const n=S.dir==="v"?dx>0:dx<0;n?fwd():back();if(S.dir==="v")go(page,false)};
 addEventListener("pointerup",up);addEventListener("pointercancel",up);
 let wheel=0;$("V").addEventListener("wheel",e=>{const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?-e.deltaX:e.deltaY,now=Date.now();if(Math.abs(d)<12||now-wheel<420)return;wheel=now;d>0?fwd():back()},{passive:true});
-addEventListener("keydown",e=>{if(e.key==="Escape"){shut();return}if(sheet||/INPUT/.test(e.target.tagName)||!ready)return;const v=S.dir==="v";if(e.key==="ArrowLeft")v?fwd():back();else if(e.key==="ArrowRight")v?back():fwd();else if(v&&(e.key==="PageDown"||e.key==="ArrowDown"))fwd();else if(v&&(e.key==="PageUp"||e.key==="ArrowUp"))back();else return;e.preventDefault()});
+addEventListener("keydown",e=>{if(e.key==="Escape"){if(sheet)shut();else if(full)setFull(false);return}if(sheet||/INPUT/.test(e.target.tagName)||!ready)return;const v=S.dir==="v";if(e.key==="ArrowLeft")v?fwd():back();else if(e.key==="ArrowRight")v?back():fwd();else if(v&&(e.key==="PageDown"||e.key==="ArrowDown"))fwd();else if(v&&(e.key==="PageUp"||e.key==="ArrowUp"))back();else return;e.preventDefault()});
 let sv;addEventListener("scroll",()=>{if(S.dir!=="h"||!ready)return;clearTimeout(sv);sv=setTimeout(()=>{if(S.dir!=="h"||sheet)return;S.at[2]=firstV();put("at",S.at)},200)},{passive:true});
 let rs,iw=innerWidth,ih=innerHeight;addEventListener("resize",()=>{clearTimeout(rs);rs=setTimeout(()=>{if(sheet&&document.activeElement===$("q"))return;const w=innerWidth!==iw,h=innerHeight!==ih;iw=innerWidth;ih=innerHeight;if(w||(h&&S.dir==="v"))draw()},160)});
+
+/* full screen: the phone's own where it has one (an iPhone has none for pages), and the bars go in any case */
+let full=false,lock=null,ot;
+const isFs=()=>document.fullscreenElement||document.webkitFullscreenElement;
+async function awake(on){try{if(on&&!lock&&navigator.wakeLock){const w=await navigator.wakeLock.request("screen");if(full)lock=w;else w.release()}else if(!on&&lock){lock.release();lock=null}}catch(e){}}
+function setFull(on){if(on===full)return;if(ready)S.at[2]=firstV();full=on;$("out").hidden=true;$("note").hidden=true;document.body.classList.toggle("full",on);awake(on);const d=document.documentElement;
+ try{const r=on?(d.requestFullscreen||d.webkitRequestFullscreen||(()=>0)).call(d):isFs()&&(document.exitFullscreen||document.webkitExitFullscreen).call(document);r&&r.catch&&r.catch(()=>{})}catch(e){}
+ draw();if(on)tell(S.dir==="v"?L.hintV:L.hintH);else $("fullBtn").focus({preventScroll:true})}
+function askOut(){$("note").hidden=true;$("out").hidden=!$("out").hidden;clearTimeout(ot);ot=setTimeout(()=>$("out").hidden=true,4000)}
+$("fullBtn").onclick=()=>setFull(true);$("out").onclick=()=>setFull(false);
+for(const n of["fullscreenchange","webkitfullscreenchange"])document.addEventListener(n,()=>{if(!isFs()&&full)setFull(false)});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&full){lock=null;awake(true)}});
 
 /* windows */
 let sheet=null,from=null;
 function show(id,by){shut();from=by||document.activeElement;sheet=$(id);sheet.hidden=false;by&&by.setAttribute("aria-expanded","true");sheet.querySelector(".x").focus({preventScroll:true});sheet.querySelector(".card").scrollTop=0}
 function shut(){if(!sheet)return;sheet.hidden=true;sheet=null;$("refBtn").setAttribute("aria-expanded","false");$("penBtn").setAttribute("aria-expanded","false");document.querySelectorAll(".v.on").forEach(x=>x.classList.remove("on"));from&&from.focus&&from.focus({preventScroll:true});from=null}
-document.addEventListener("click",e=>{const t=e.target;if(t.closest("[data-x]")||t.classList.contains("sheet")){shut();return}const v=t.closest(".v");if(v&&!moved&&!sheet&&!String(getSelection())){v.classList.add("on");const n=+v.dataset.v,[b,c]=S.at,x=B[b-1][c-1].find(y=>y[0]===n),r=ref(b,c,x[1]>n?n+"-"+x[1]:n),p=x[2].replace(/[\[\]]/g,"");if(!p){v.classList.remove("on");return}$("verT").textContent=r;$("verP").textContent=p;const m=p+"\n"+r+" · "+L.cv+"\n"+URL_+"#"+b+"-"+c+"-"+n;$("verWa").href="https://wa.me/?text="+encodeURIComponent(m);$("verCp").dataset.c=m;$("verCp").textContent=L.copyV;show("verDlg",v)}});
+document.addEventListener("click",e=>{const t=e.target;if(full&&!sheet&&t.closest("main")){if(moved||!ready)return;const x=e.clientX/innerWidth;if(S.dir==="v"&&x<.34)fwd();else if(S.dir==="v"&&x>.66)back();else askOut();return}if(t.closest("[data-x]")||t.classList.contains("sheet")){shut();return}const v=t.closest(".v");if(v&&!moved&&!sheet&&!String(getSelection())){v.classList.add("on");const n=+v.dataset.v,[b,c]=S.at,x=B[b-1][c-1].find(y=>y[0]===n),r=ref(b,c,x[1]>n?n+"-"+x[1]:n),p=x[2].replace(/[\[\]]/g,"");if(!p){v.classList.remove("on");return}$("verT").textContent=r;$("verP").textContent=p;const m=p+"\n"+r+" · "+L.cv+"\n"+URL_+"#"+b+"-"+c+"-"+n;$("verWa").href="https://wa.me/?text="+encodeURIComponent(m);$("verCp").dataset.c=m;$("verCp").textContent=L.copyV;show("verDlg",v)}});
 async function copy(b,s){let ok=false;try{await navigator.clipboard.writeText(s);ok=true}catch(e){const a=document.createElement("textarea");a.value=s;b.after(a);a.select();try{ok=document.execCommand("copy")}catch(e){}a.remove()}if(ok)b.textContent=L.copied}
 $("verCp").onclick=e=>copy(e.target,e.target.dataset.c);$("shCp").onclick=e=>copy(e.target,URL_);
 $("shareBtn").onclick=()=>{$("shCp").textContent=L.copyL;show("shareDlg",$("shareBtn"))};
@@ -113,7 +125,7 @@ const CRED=__CRED__;
 $("penBtn").onclick=()=>{pens();saved();show("penDlg",$("penBtn"))};
 $("pens").onclick=e=>{const b=e.target.closest("[data-pen]");if(!b)return;const k=b.dataset.pen;if(k!==S.pen){S.at[2]=ready?firstV():S.at[2];S.pen=k;put("pen",k)}shut();load()};
 $("markBtn").onclick=()=>{S.at[2]=ready?firstV():S.at[2];S.mark=!S.mark;put("mark",S.mark);shut();draw()};
-async function saved(){const box=await store();if(!box)return;let n=0;for(const k in PENS){const h=await box.match(full("fonts/"+k+"-"+PENS[k].ver+".woff2")).catch(()=>null);if(h){n++;const x=document.querySelector(`[data-kept="${k}"]`);if(x)x.textContent=L.kept}}$("allBtn").hidden=false;$("allBtn").disabled=n===6;$("allBtn").textContent=n===6?L.allOk:L.all}
+async function saved(){const box=await store();if(!box)return;let n=0;for(const k in PENS){const h=await box.match(abs("fonts/"+k+"-"+PENS[k].ver+".woff2")).catch(()=>null);if(h){n++;const x=document.querySelector(`[data-kept="${k}"]`);if(x)x.textContent=L.kept}}$("allBtn").hidden=false;$("allBtn").disabled=n===6;$("allBtn").textContent=n===6?L.allOk:L.all}
 $("allBtn").onclick=async()=>{const b=$("allBtn"),ks=Object.keys(PENS);b.disabled=true;try{for(let i=0;i<ks.length;i++){b.textContent=L.allGo(i+1,ks.length);await bytes("fonts/"+ks[i]+"-"+PENS[ks[i]].ver+".woff2",PENS[ks[i]].size)}setTimeout(saved,500)}catch(e){b.disabled=false;b.textContent=L.fail+" "+L.retry}};
 
 function words(){document.title=L.app;document.querySelectorAll("[data-t]").forEach(x=>x.textContent=L[x.dataset.t]);document.querySelectorAll("[data-l]").forEach(x=>x.setAttribute("aria-label",L[x.dataset.l]));$("url").textContent=URL_;$("shWa").href="https://wa.me/?text="+encodeURIComponent(L.msg+"\n"+URL_);labels();if(ready)draw()}

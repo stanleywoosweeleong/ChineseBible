@@ -23,7 +23,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;-webkit-appearance
 </style>
 <div class="head" id="head">
  <header class="top"><img alt="" src="__ICON__"><b data-t="app"></b>
-  <button type="button" id="sizeBtn" data-l="size">Aa</button>
+  <button type="button" id="sizeBtn" data-l="size">Aa</button><button type="button" id="fullBtn" data-l="full"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.400" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
   <button type="button" id="shareBtn" aria-haspopup="dialog" data-l="share"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.500l-6.800 4"/></svg></button></header>
  <div class="bar"><button type="button" id="refBtn" aria-expanded="false"></button><button type="button" id="penBtn" aria-expanded="false"></button>
   <div class="seg" role="group" data-l="dir"><button type="button" data-dir="v"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" aria-hidden="true"><path d="M19 3v18M12 3v18M5 3v11"/></svg><span data-t="v"></span></button><button type="button" data-dir="h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h11"/></svg><span data-t="h"></span></button></div></div>
@@ -45,6 +45,11 @@ main{flex:1;display:flex;flex-direction:column;width:100%}main>*{width:100%}#V{p
 #Vt h2{font-size:1.12em;padding-block-start:0}
 #Vt .n,#Vt .gone{line-height:0}#Vt .n{text-combine-upright:all;margin-block:0;margin-inline:.12em}
 #Vt .s{text-underline-position:right}
+/* full screen: only the page. The buttons under a chapter read across stay at its end */
+.full .head,.full.vert .pager{display:none}.full .pager{position:static}
+.full #V{padding:max(8px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+.full #H{padding-top:calc(26px + env(safe-area-inset-top,0px))}
+#out{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;min-height:58px;padding:0 26px;border:0;border-radius:12px;background:var(--deep);color:#FBF6EA;font-weight:700;font-size:1.15rem;white-space:nowrap;box-shadow:0 4px 18px rgba(28,21,17,.4)}
 /* horizontal */
 #H{max-width:860px;margin:0 auto;padding:18px 18px 24px}
 #H h2{text-align:center;font-size:1.25em;margin-bottom:.4em}
@@ -107,6 +112,7 @@ details p{margin-top:8px}
 <div class="sheet" id="shareDlg" role="dialog" aria-modal="true" aria-labelledby="shaT" hidden><div class="card" style="text-align:center"><button type="button" class="x" data-x data-l="close">×</button><h2 id="shaT" data-t="shareT"></h2><div class="qr">__QR__</div><p data-t="scan"></p>
  <p><span data-t="more"></span> <a class="wb" href="https://woobrothers.my/">Woo Brothers · woobrothers.my</a></p><p class="url" id="url"></p>
  <a class="go wa" id="shWa" target="_blank" rel="noopener" href="https://wa.me/" data-t="wa"></a><button type="button" class="go alt" id="shCp" data-t="copyL"></button><p data-t="ios"></p></div></div>
+<button type="button" id="out" data-t="out" hidden></button>
 <div class="toast" id="note" role="status" style="background:#231A15;text-align:center" hidden></div>
 <button type="button" class="toast" id="toast" data-t="update" hidden></button>
 <script>
