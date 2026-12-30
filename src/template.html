@@ -29,7 +29,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;-webkit-appearance
 .v{cursor:pointer}.v.on{background:var(--pick)}
 .n{font:700 .48em/0 system-ui,sans-serif;color:var(--num);font-style:normal}
 .s{text-decoration:underline dotted 2px #8A7458}
-.gone{font:500 .55em/0 system-ui,"PingFang TC","Noto Sans TC",sans-serif;color:var(--ink)}
+.v small{font-size:.72em;line-height:0}
 .mark .b{color:var(--built)}.mark .f{color:var(--he)}
 .v.bm .n{background:var(--red);color:#fff;border-radius:3px;box-shadow:0 0 0 .16em var(--red)}
 /* vertical: a printed leaf, one page at a time */
@@ -39,7 +39,7 @@ main{flex:1;display:flex;flex-direction:column;width:100%}main>*{width:100%}#V{p
 #Vt{position:absolute;top:0;right:0;writing-mode:vertical-rl;background-image:repeating-linear-gradient(to left,transparent 0,transparent calc(var(--lh) - 1px),var(--rule) calc(var(--lh) - 1px),var(--rule) var(--lh));transition:transform .28s ease-out}
 #Vt.drag{transition:none}
 #Vt h2{font-size:1.12em;padding-block-start:0}
-#Vt .n,#Vt .gone{line-height:0}#Vt .n{text-combine-upright:all;margin-block:0;margin-inline:.12em}
+#Vt .n{line-height:0}#Vt .n{text-combine-upright:all;margin-block:0;margin-inline:.12em}
 #Vt .s{text-underline-position:right}
 /* full screen: only the page. The buttons under a chapter read across stay at its end */
 .full .head,.full.vert .pager{display:none}.full .pager{position:static}

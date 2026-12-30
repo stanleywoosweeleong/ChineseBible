@@ -1,7 +1,7 @@
 "use strict";
 {
 const URL_="https://stanleywoosweeleong.github.io/ChineseBible/",LIVE=/github\.io$/.test(location.hostname);
-const PENS=__PENS__,NAMES=__NAMES__,CHAPS=__CHAPS__,TEXT="text/cuv-1.txt",LINES=__LINES__;
+const PENS=__PENS__,NAMES=__NAMES__,CHAPS=__CHAPS__,TEXT="text/cuv-2.txt",LINES=__LINES__;
 const L={app:"書法聖經",size:"字體大小",share:"分享",close:"關閉",opt:"閱讀設定",look:"底色",day:"日間",ngt:"夜間",bm:"書籤",bmAdd:"加入書籤",bmDel:"移除書籤",bmNone:"還沒有書籤。點經文裏的一節，再點「加入書籤」。",dir:"排版",v:"豎排",h:"橫排",find:"查找",findHint:"輸入字詞，或章節如「約翰福音 3:16」。",ot:"舊約",nt:"新約",book:"選擇書卷",chap:"選擇章",
 penT:"選擇書法家",info:p=>`${p.zh}（${p.era}）。聖經用字 3,092 個，其中 ${p.own} 個取自他的原作${p.fol?`，${p.fol} 個取自何紹基臨寫的顏體`:""}，約佔經文 ${p.pct}%。其餘用同一來源的筆畫和偏旁拼成。`,own:n=>`原字 ${n}`,
 markOn:"標出哪些字不是原字",markOff:"不再標出",kb:"紅色：拼成的字",kf:"藍色：何紹基所寫",k0:"黑色：原字",all:"儲存六家字體（約 15 MB）",allGo:(a,b)=>`正在下載 ${a} / ${b}`,allOk:"✓ 六家字體已存好",srcT:"字的來源",kept:"已存",full:"全螢幕閱讀",out:"退出全螢幕",tipL:"‹ 下一頁",tipM:"點中間退出",tipR:"上一頁 ›",tipH:"點畫面退出",
@@ -46,7 +46,7 @@ function setBm(b,c,v,on){S.bms=S.bms.filter(x=>!(x[0]===b&&x[1]===c&&x[2]===v));
 /* the chapter */
 function chars(t){if(!S.mark)return esc(t);const w=PENS[shown||S.pen],own=w.set,fol=w.fset;return[...t].map(c=>c<"\u4e00"||c>"\u9fff"||own.has(c)?esc(c):`<span class="${fol&&fol.has(c)?"f":"b"}">${c}</span>`).join("")}
 const body=t=>t.split(/(\[[^\]]*\])/).map(x=>x[0]==="["?`<span class="s">${chars(x.slice(1,-1))}</span>`:chars(x)).join("");
-function html(b,c){return`<h2>${chars(NAMES.tc[b-1]+(b===19?"第"+num(c)+"篇":"第"+num(c)+"章"))}</h2>`+B[b-1][c-1].map(([v,e,t])=>`<span class="v${isBm(b,c,v)?" bm":""}" data-v="${v}" role="button" tabindex="-1"><i class="n">${e>v?v+"-"+e:v}</i>${t?body(t):'<span class="gone">〔此節本文不載〕</span>'}</span>`).join("")}
+function html(b,c){return`<h2>${chars(NAMES.tc[b-1]+(b===19?"第"+num(c)+"篇":"第"+num(c)+"章"))}</h2>`+B[b-1][c-1].map(([v,e,t])=>`<span class="v${isBm(b,c,v)?" bm":""}" data-v="${v}" role="button" tabindex="-1"><i class="n">${e>v?v+"-"+e:v}</i>${/^（有古卷/.test(t)?`<small>${body(t)}</small>`:body(t)}</span>`).join("")}
 function size(){return SIZES[S.size]}
 function draw(end){
  if(!ready)return;const pen=shown||S.pen;const[b,c,v]=S.at,fs=size(),lh=Math.round(fs*1.62),vert=S.dir==="v";$("wait").hidden=true;$("V").hidden=!vert;$("H").hidden=vert;$("pager").hidden=false;
