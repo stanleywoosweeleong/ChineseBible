@@ -2,7 +2,7 @@
 {
 const URL_="https://stanleywoosweeleong.github.io/ChineseBible/",LIVE=/github\.io$/.test(location.hostname);
 const PENS=__PENS__,NAMES=__NAMES__,CHAPS=__CHAPS__,TEXT="text/cuv-1.txt",LINES=__LINES__;
-const L={app:"書法聖經",size:"字體大小",share:"分享",close:"關閉",dir:"排版方向",v:"豎排",h:"橫排",find:"查找",findHint:"輸入字詞，或章節如「約翰福音 3:16」。",ot:"舊約",nt:"新約",book:"選擇書卷",chap:"選擇章",
+const L={app:"書法聖經",size:"字體大小",share:"分享",close:"關閉",opt:"閱讀設定",look:"底色",day:"日間",ngt:"夜間",bm:"書籤",bmAdd:"加入書籤",bmDel:"移除書籤",bmNone:"還沒有書籤。點經文裏的一節，再點「加入書籤」。",dir:"排版",v:"豎排",h:"橫排",find:"查找",findHint:"輸入字詞，或章節如「約翰福音 3:16」。",ot:"舊約",nt:"新約",book:"選擇書卷",chap:"選擇章",
 penT:"選擇書法家",info:p=>`${p.zh}（${p.era}）。聖經用字 3,092 個，其中 ${p.own} 個取自他的原作${p.fol?`，${p.fol} 個取自何紹基臨寫的顏體`:""}，約佔經文 ${p.pct}%。其餘用同一來源的筆畫和偏旁拼成。`,own:n=>`原字 ${n}`,
 markOn:"標出哪些字不是原字",markOff:"不再標出",kb:"紅色：拼成的字",kf:"藍色：何紹基所寫",k0:"黑色：原字",all:"存好全部六家，切換更快，離線可讀（約 17 MB）",allGo:(a,b)=>`正在下載 ${a} / ${b}`,allOk:"六家字體都已存好，切換不必再載入",srcT:"字的來源",kept:"已存",full:"全螢幕閱讀",out:"退出全螢幕",tipL:"‹ 下一頁",tipM:"點中間退出",tipR:"上一頁 ›",tipH:"點畫面退出",
 next:"下一頁",prev:"上一頁",nextC:"下一章",prevC:"上一章",loadF:n=>`正在載入${n}的字`,loadT:"正在載入經文",fail:"載入失敗，請檢查網絡。",retry:"再試一次",none:"找不到。請試試更短的詞。",hits:(n,m)=>n>m?`共 ${n} 節，先列出 ${m} 節`:`共 ${n} 節`,wa:"用 WhatsApp 分享",copyV:"複製經文",copyL:"複製連結",copied:"已複製",
@@ -10,9 +10,10 @@ shareT:"分享軟件",scan:"用手機相機掃描，即可打開。",more:"更�
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const KEY="calligraphy-bible.";const get=(k,d)=>{try{const v=localStorage.getItem(KEY+k);return v===null?d:JSON.parse(v)}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem(KEY+k,JSON.stringify(v))}catch(e){}};
 const SIZES=[24,30,37,46];
-const S={pen:get("pen","yan"),dir:get("dir","v"),size:get("size",1),at:get("at",[43,1,1]),mark:get("mark",false)};
+const S={pen:get("pen","yan"),dir:get("dir","v"),size:get("size",1),at:get("at",[43,1,1]),mark:get("mark",false),night:get("night",false),bms:get("bms",[])};
 if(!PENS[S.pen])S.pen="yan";if(!SIZES[S.size])S.size=1;
-let B=null,page=0,pages=1,step=1,ready=false,test=0,pb=0;
+if(!Array.isArray(S.bms))S.bms=[];
+let shown=null,B=null,page=0,pages=1,step=1,ready=false,test=0,pb=0;
 const okAt=a=>Array.isArray(a)&&CHAPS[a[0]-1]>=a[1]&&a[1]>0&&a[2]>0;if(!okAt(S.at))S.at=[43,1,1];
 const fromHash=()=>{const m=/^#(\d+)-(\d+)(?:-(\d+))?$/.exec(location.hash);if(!m)return false;const a=[+m[1],+m[2],+(m[3]||1)];if(!okAt(a))return false;S.at=a;return true};fromHash();
 const name=b=>NAMES.tc[b-1],ref=(b,c,v)=>name(b)+" "+c+(v?":"+v:"");
@@ -37,12 +38,15 @@ async function load(){const me=++turn,k=S.pen,on=ready,say=(t,p)=>{if(me!==turn)
  try{if(!B){say(L.loadT,0);await text(p=>say(L.loadT,p))}if(me!==turn)return;const slow=setTimeout(()=>say(L.loadF(penName(k)),0),250);
   try{await font(k,p=>say(L.loadF(penName(k)),p))}finally{clearTimeout(slow)}if(me!==turn)return;shown=k;ready=true;$("note").hidden=true;draw();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
  catch(e){if(me!==turn)return;if(on&&shown){S.pen=shown;put("pen",shown);labels();tell(L.fail)}else{ready=false;wait(L.fail,0,true)}}}
-let shown=null,tt;function tell(t){const x=$("note");x.textContent=t;x.hidden=false;clearTimeout(tt);tt=setTimeout(()=>x.hidden=true,4000)}
+let tt;function tell(t){const x=$("note");x.textContent=t;x.hidden=false;clearTimeout(tt);tt=setTimeout(()=>x.hidden=true,4000)}
 
+/* bookmarks: [book, chapter, verse, time], newest first */
+const isBm=(b,c,v)=>S.bms.some(x=>x[0]===b&&x[1]===c&&x[2]===v);
+function setBm(b,c,v,on){S.bms=S.bms.filter(x=>!(x[0]===b&&x[1]===c&&x[2]===v));if(on)S.bms.unshift([b,c,v,Date.now()]);put("bms",S.bms);if(b===S.at[0]&&c===S.at[1])document.querySelectorAll(`.text .v[data-v="${v}"]`).forEach(x=>x.classList.toggle("bm",on))}
 /* the chapter */
 function chars(t){if(!S.mark)return esc(t);const w=PENS[shown||S.pen],own=w.set,fol=w.fset;return[...t].map(c=>c<"\u4e00"||c>"\u9fff"||own.has(c)?esc(c):`<span class="${fol&&fol.has(c)?"f":"b"}">${c}</span>`).join("")}
 const body=t=>t.split(/(\[[^\]]*\])/).map(x=>x[0]==="["?`<span class="s">${chars(x.slice(1,-1))}</span>`:chars(x)).join("");
-function html(b,c){return`<h2>${chars(NAMES.tc[b-1]+(b===19?"第"+num(c)+"篇":"第"+num(c)+"章"))}</h2>`+B[b-1][c-1].map(([v,e,t])=>`<span class="v" data-v="${v}" role="button" tabindex="-1"><i class="n">${e>v?v+"-"+e:v}</i>${t?body(t):'<span class="gone">〔此節本文不載〕</span>'}</span>`).join("")}
+function html(b,c){return`<h2>${chars(NAMES.tc[b-1]+(b===19?"第"+num(c)+"篇":"第"+num(c)+"章"))}</h2>`+B[b-1][c-1].map(([v,e,t])=>`<span class="v${isBm(b,c,v)?" bm":""}" data-v="${v}" role="button" tabindex="-1"><i class="n">${e>v?v+"-"+e:v}</i>${t?body(t):'<span class="gone">〔此節本文不載〕</span>'}</span>`).join("")}
 function size(){return SIZES[S.size]}
 function draw(end){
  if(!ready)return;const pen=shown||S.pen;const[b,c,v]=S.at,fs=size(),lh=Math.round(fs*1.62),vert=S.dir==="v";$("wait").hidden=true;$("V").hidden=!vert;$("H").hidden=vert;$("pager").hidden=false;
@@ -98,18 +102,28 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 /* windows */
 let sheet=null,from=null;
 function show(id,by){shut();from=by||document.activeElement;sheet=$(id);sheet.hidden=false;by&&by.setAttribute("aria-expanded","true");sheet.querySelector(".x").focus({preventScroll:true});sheet.querySelector(".card").scrollTop=0}
-function shut(){if(!sheet)return;sheet.hidden=true;sheet=null;$("refBtn").setAttribute("aria-expanded","false");$("penBtn").setAttribute("aria-expanded","false");document.querySelectorAll(".v.on").forEach(x=>x.classList.remove("on"));from&&from.focus&&from.focus({preventScroll:true});from=null}
-document.addEventListener("click",e=>{const t=e.target;if(full&&!sheet&&t.closest("main")){if(moved||!ready)return;const x=e.clientX/innerWidth;if(S.dir==="v"&&x<.34){hush();fwd()}else if(S.dir==="v"&&x>.66){hush();back()}else askOut();return}if(t.closest("[data-x]")||t.classList.contains("sheet")){shut();return}const v=t.closest(".v");if(v&&!moved&&!sheet&&!String(getSelection())){v.classList.add("on");const n=+v.dataset.v,[b,c]=S.at,x=B[b-1][c-1].find(y=>y[0]===n),r=ref(b,c,x[1]>n?n+"-"+x[1]:n),p=x[2].replace(/[\[\]]/g,"");if(!p){v.classList.remove("on");return}$("verT").textContent=r;$("verP").textContent=p;const m=p+"\n"+r+" · "+L.cv+"\n"+URL_+"#"+b+"-"+c+"-"+n;$("verWa").href="https://wa.me/?text="+encodeURIComponent(m);$("verCp").dataset.c=m;$("verCp").textContent=L.copyV;show("verDlg",v)}});
+function shut(){if(!sheet)return;sheet.hidden=true;sheet=null;$("refBtn").setAttribute("aria-expanded","false");$("penBtn").setAttribute("aria-expanded","false");$("optBtn").setAttribute("aria-expanded","false");document.querySelectorAll(".v.on").forEach(x=>x.classList.remove("on"));from&&from.focus&&from.focus({preventScroll:true});from=null}
+document.addEventListener("click",e=>{const t=e.target;if(full&&!sheet&&t.closest("main")){if(moved||!ready)return;const x=e.clientX/innerWidth;if(S.dir==="v"&&x<.34){hush();fwd()}else if(S.dir==="v"&&x>.66){hush();back()}else askOut();return}if(t.closest("[data-x]")||t.classList.contains("sheet")){shut();return}const v=t.closest(".v");if(v&&!moved&&!sheet&&!String(getSelection())){v.classList.add("on");const n=+v.dataset.v,[b,c]=S.at,x=B[b-1][c-1].find(y=>y[0]===n),r=ref(b,c,x[1]>n?n+"-"+x[1]:n),p=x[2].replace(/[\[\]]/g,"");if(!p){v.classList.remove("on");return}$("verT").textContent=r;$("verP").textContent=p;const m=p+"\n"+r+" · "+L.cv+"\n"+URL_+"#"+b+"-"+c+"-"+n;$("verWa").href="https://wa.me/?text="+encodeURIComponent(m);$("verCp").dataset.c=m;const lab=()=>$("verBm").textContent=isBm(b,c,n)?L.bmDel:L.bmAdd;lab();$("verBm").className="go"+(isBm(b,c,n)?" alt":"");$("verBm").onclick=()=>{setBm(b,c,n,!isBm(b,c,n));shut()};$("verCp").textContent=L.copyV;show("verDlg",v)}});
 async function copy(b,s){let ok=false;try{await navigator.clipboard.writeText(s);ok=true}catch(e){const a=document.createElement("textarea");a.value=s;b.after(a);a.select();try{ok=document.execCommand("copy")}catch(e){}a.remove()}if(ok)b.textContent=L.copied}
 $("verCp").onclick=e=>copy(e.target,e.target.dataset.c);$("shCp").onclick=e=>copy(e.target,URL_);
-$("shareBtn").onclick=()=>{$("shCp").textContent=L.copyL;show("shareDlg",$("shareBtn"))};
-$("sizeBtn").onclick=()=>{const v=ready?firstV():S.at[2];S.size=(S.size+1)%SIZES.length;put("size",S.size);S.at[2]=v;zoom();draw()};
+$("shareBtn").onclick=()=>{$("shCp").textContent=L.copyL;show("shareDlg",$("optBtn"))};
+document.querySelectorAll("[data-size]").forEach(x=>x.onclick=()=>{const n=+x.dataset.size;if(n===S.size)return;const v=ready?firstV():S.at[2];S.size=n;put("size",n);S.at[2]=v;zoom();opts();draw()});
+document.querySelectorAll("[data-night]").forEach(x=>x.onclick=()=>{S.night=x.dataset.night==="1";put("night",S.night);look();opts()});
+const look=()=>document.documentElement.classList.toggle("night",S.night);
 const zoom=()=>document.documentElement.style.setProperty("--k",[1,1,1.12,1.25][S.size]);
 document.querySelectorAll("[data-dir]").forEach(x=>x.onclick=()=>{if(S.dir===x.dataset.dir)return;const v=ready?firstV():S.at[2];S.dir=x.dataset.dir;put("dir",S.dir);S.at[2]=v;dirs();draw()});
-const dirs=()=>document.querySelectorAll("[data-dir]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.dir===S.dir));
+function opts(){document.querySelector(".sz .g").style.fontFamily=`"m-${shown||S.pen}",serif`;for(const[k,v]of[["dir",S.dir],["size",S.size],["night",+S.night]])document.querySelectorAll(`[data-${k}]`).forEach(x=>x.setAttribute("aria-pressed",x.dataset[k]===String(v)))}
+const dirs=opts;
+$("optBtn").onclick=()=>{opts();show("optDlg",$("optBtn"))};
 
 /* book, chapter, search */
-function books(){$("chaps").hidden=true;$("hits").hidden=true;$("books").hidden=$("tests").hidden=false;$("refT").textContent=L.book;$("tests").innerHTML=[L.ot,L.nt].map((x,i)=>`<button type="button" class="b1" data-test="${i}" aria-pressed="${i===test}">${x}</button>`).join("");$("books").innerHTML=NAMES.tc.map((n,i)=>[n,i+1]).filter(x=>test?x[1]>39:x[1]<40).map(([n,i])=>`<button type="button" class="b1" data-b="${i}" aria-pressed="${i===S.at[0]}">${n}</button>`).join("")}
+const RIB='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-5-6 5z"/></svg>';
+let list=[];
+function books(){$("chaps").hidden=$("hits").hidden=true;$("tests").hidden=false;$("books").hidden=test===2;$("bms").hidden=test!==2;$("refT").textContent=test===2?L.bm:L.book;$("tests").innerHTML=[L.ot,L.nt,L.bm].map((x,i)=>`<button type="button" class="b1" data-test="${i}" aria-pressed="${i===test}">${x}</button>`).join("");
+ if(test===2){list=S.bms.filter(x=>B&&okAt(x)&&B[x[0]-1][x[1]-1].some(y=>y[0]===x[2]));$("bms").innerHTML=list.length?list.map((x,i)=>{const y=B[x[0]-1][x[1]-1].find(z=>z[0]===x[2]);return`<div class="bmr"><button type="button" class="hit" data-r="${x[0]}-${x[1]}-${x[2]}"><b>${esc(ref(x[0],x[1],y[1]>y[0]?y[0]+"-"+y[1]:y[0]))}</b> ${esc(y[2].replace(/[\[\]]/g,""))}</button><button type="button" class="rib" data-rib="${i}" aria-pressed="true" aria-label="${L.bm}">${RIB}</button></div>`}).join(""):`<p>${L.bmNone}</p>`;return}
+ $("books").innerHTML=NAMES.tc.map((n,i)=>[n,i+1]).filter(x=>test?x[1]>39:x[1]<40).map(([n,i])=>`<button type="button" class="b1" data-b="${i}" aria-pressed="${i===S.at[0]}">${n}</button>`).join("")}
+/* a second tap on the ribbon puts it back, until the window is closed */
+$("bms").onclick=e=>{const g=e.target.closest("[data-r]"),t=e.target.closest("[data-rib]");if(g){const a=g.dataset.r.split("-").map(Number);shut();open_(a)}else if(t){const on=t.getAttribute("aria-pressed")!=="true",x=list[+t.dataset.rib];setBm(x[0],x[1],x[2],on);t.setAttribute("aria-pressed",on)}};
 $("refBtn").onclick=()=>{test=S.at[0]>39?1:0;$("q").value="";books();show("refDlg",$("refBtn"))};
 $("tests").onclick=e=>{const b=e.target.closest("[data-test]");if(b){test=+b.dataset.test;books()}};
 $("books").onclick=e=>{const b=e.target.closest("[data-b]");if(!b)return;pb=+b.dataset.b;if(CHAPS[pb-1]===1){shut();open_([pb,1,1]);return}$("refT").textContent=name(pb)+" · "+L.chap;$("books").hidden=$("tests").hidden=true;$("chaps").hidden=false;$("chaps").innerHTML=Array.from({length:CHAPS[pb-1]},(_,i)=>`<button type="button" class="b1" data-c="${i+1}" aria-pressed="${pb===S.at[0]&&i+1===S.at[1]}">${i+1}</button>`).join("");document.querySelector("#refDlg .card").scrollTop=0};
@@ -118,7 +132,7 @@ const S2T=__S2T__,trad=s=>[...s].map(c=>S2T[c]||c).join("");
 function parse(q){const m=/^(.*?)[\s第]*(\d+)\s*(?:[章篇:：.\s]\s*(\d+)?)?\s*[节節]?$/.exec(q.trim());if(!m||!m[1].trim())return null;const k=m[1].toLowerCase().replace(/[\s.]/g,"");let b=0;for(const l of["zh","tc"]){const a=NAMES[l].map(x=>x.toLowerCase().replace(/\s/g,""));let i=a.indexOf(k);if(i<0&&k.length>1)i=a.findIndex(x=>x.startsWith(k));if(i>=0){b=i+1;break}}return b&&okAt([b,+m[2],1])?[b,+m[2],+(m[3]||1)]:null}
 $("find").onsubmit=e=>{e.preventDefault();const q=$("q").value.trim();if(!q||!B)return;const r=parse(q);if(r){const x=B[r[0]-1][r[1]-1].find(y=>y[0]<=r[2]&&y[1]>=r[2]);shut();open_([r[0],r[1],x?x[0]:1]);return}
  const w=[...new Set([q,trad(q)])],o=[];let n=0;B.forEach((b,i)=>b.forEach((c,j)=>c.forEach(([v,,t])=>{const p=t.replace(/[\[\]]/g,""),k=w.find(z=>p.includes(z));if(k){n++;if(o.length<100){const a=p.indexOf(k);o.push(`<button type="button" class="hit" data-r="${i+1}-${j+1}-${v}"><b>${esc(ref(i+1,j+1,v))}</b> ${esc(p.slice(0,a))}<mark>${esc(k)}</mark>${esc(p.slice(a+k.length))}</button>`)}}})));
- $("tests").hidden=$("books").hidden=$("chaps").hidden=true;$("hits").hidden=false;$("hits").innerHTML=n?`<p><b>${L.hits(n,o.length)}</b></p>`+o.join(""):`<p><b>${L.none}</b></p>`;$("q").blur()};
+ $("tests").hidden=$("books").hidden=$("bms").hidden=$("chaps").hidden=true;$("hits").hidden=false;$("hits").innerHTML=n?`<p><b>${L.hits(n,o.length)}</b></p>`+o.join(""):`<p><b>${L.none}</b></p>`;$("q").blur()};
 $("hits").onclick=e=>{const b=e.target.closest("[data-r]");if(b){shut();open_(b.dataset.r.split("-").map(Number))}};
 
 /* masters */
@@ -133,7 +147,7 @@ $("allBtn").onclick=async()=>{const b=$("allBtn"),ks=Object.keys(PENS);b.disable
 function words(){document.title=L.app;document.querySelectorAll("[data-t]").forEach(x=>x.textContent=L[x.dataset.t]);document.querySelectorAll("[data-l]").forEach(x=>x.setAttribute("aria-label",L[x.dataset.l]));$("url").textContent=URL_;$("shWa").href="https://wa.me/?text="+encodeURIComponent(L.msg+"\n"+URL_);labels();if(ready)draw()}
 for(const p of Object.values(PENS)){p.set=new Set(p.chars);if(p.fchars)p.fset=new Set(p.fchars)}
 $("retry").onclick=load;addEventListener("hashchange",()=>{if(fromHash()&&ready){put("at",S.at);draw()}});
-zoom();dirs();words();load();
+look();zoom();dirs();words();load();
 if(LIVE&&"serviceWorker"in navigator){navigator.serviceWorker.addEventListener("message",e=>{if(e.data==="updated")$("toast").hidden=false});navigator.serviceWorker.register("sw.js").then(()=>navigator.serviceWorker.ready).then(r=>{const ask=()=>r.active&&r.active.postMessage("check");ask();document.addEventListener("visibilitychange",()=>document.visibilityState==="visible"&&ask())}).catch(()=>{})}
 $("toast").onclick=()=>location.reload();
 }
