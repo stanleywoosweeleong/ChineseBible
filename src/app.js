@@ -4,7 +4,7 @@ const URL_="https://stanleywoosweeleong.github.io/ChineseBible/",LIVE=/github\.i
 const PENS=__PENS__,NAMES=__NAMES__,CHAPS=__CHAPS__,TEXT="text/cuv-1.txt",LINES=__LINES__;
 const L={app:"書法聖經",size:"字體大小",share:"分享",close:"關閉",dir:"排版方向",v:"豎排",h:"橫排",find:"查找",findHint:"輸入字詞，或章節如「約翰福音 3:16」。",ot:"舊約",nt:"新約",book:"選擇書卷",chap:"選擇章",
 penT:"選擇書法家",info:p=>`${p.zh}（${p.era}）。聖經用字 3,092 個，其中 ${p.own} 個取自他的原作${p.fol?`，${p.fol} 個取自何紹基臨寫的顏體`:""}，約佔經文 ${p.pct}%。其餘用同一來源的筆畫和偏旁拼成。`,own:n=>`原字 ${n}`,
-markOn:"標出哪些字不是原字",markOff:"不再標出",kb:"紅色：拼成的字",kf:"藍色：何紹基所寫",k0:"黑色：原字",all:"下載全部六家，離線可讀（約 17 MB）",allGo:(a,b)=>`正在下載 ${a} / ${b}`,allOk:"六家字體已存好，離線可讀",srcT:"字的來源",
+markOn:"標出哪些字不是原字",markOff:"不再標出",kb:"紅色：拼成的字",kf:"藍色：何紹基所寫",k0:"黑色：原字",all:"存好全部六家，切換更快，離線可讀（約 17 MB）",allGo:(a,b)=>`正在下載 ${a} / ${b}`,allOk:"六家字體都已存好，切換不必再載入",srcT:"字的來源",kept:"已存",
 next:"下一頁",prev:"上一頁",nextC:"下一章",prevC:"上一章",loadF:n=>`正在載入${n}的字`,loadT:"正在載入經文",fail:"載入失敗，請檢查網絡。",retry:"再試一次",none:"找不到。請試試更短的詞。",hits:(n,m)=>n>m?`共 ${n} 節，先列出 ${m} 節`:`共 ${n} 節`,wa:"用 WhatsApp 分享",copyV:"複製經文",copyL:"複製連結",copied:"已複製",
 shareT:"分享軟件",scan:"用手機相機掃描，即可打開。",more:"更多軟件：",ios:"iPhone：在 Safari 點「分享」，再點「加入主畫面」，離線也能讀。",msg:"書法聖經：用六大書法家的字讀聖經，可豎排或橫排。免費，可離線。",update:"新版本已備好，點這裏更新。",cv:"和合本"};
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
@@ -20,23 +20,33 @@ const penName=k=>PENS[k].zh;
 const D="零一二三四五六七八九",num=n=>{let s="";if(n>=100){s="一百";n%=100;if(!n)return s;if(n<10)return s+"零"+D[n];return s+D[n/10|0]+"十"+(n%10?D[n%10]:"")}if(n>=10)return(n>=20?D[n/10|0]:"")+"十"+(n%10?D[n%10]:"");return D[n]};
 
 /* loading, with real progress */
-async function bytes(url,total,on){const r=await fetch(url);if(!r.ok)throw Error(url);if(!r.body)return r.arrayBuffer();const rd=r.body.getReader(),a=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;a.push(value);n+=value.length;on&&on(Math.min(1,n/total))}return new Blob(a).arrayBuffer()}
+/* every font and the text stay on the phone after the first load, in the same store that sw.js reads */
+const STORE="calligraphy-bible-files",store=()=>"caches"in self?caches.open(STORE).catch(()=>null):Promise.resolve(null);
+const full=u=>new URL(u,location.href.split(/[?#]/)[0]).href;
+async function bytes(url,total,on){const box=await store(),u=full(url);if(box){const h=await box.match(u).catch(()=>null);if(h){const b=await h.arrayBuffer();if(b.byteLength===total)return b;await box.delete(u).catch(()=>{})}}
+ const b=await fetched(u,total,on);if(box&&b.byteLength===total)box.put(u,new Response(b.slice(0))).catch(()=>{});return b}
+async function fetched(url,total,on){const r=await fetch(url);if(!r.ok)throw Error(url);if(!r.body)return r.arrayBuffer();const rd=r.body.getReader(),a=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;a.push(value);n+=value.length;on&&on(Math.min(1,n/total))}return new Blob(a).arrayBuffer()}
 const fonts={};
 function font(k,on){return fonts[k]=fonts[k]||bytes("fonts/"+k+"-"+PENS[k].ver+".woff2",PENS[k].size,on).then(b=>new FontFace("m-"+k,b).load()).then(f=>document.fonts.add(f)).catch(e=>{delete fonts[k];throw e})}
 let textP;
 function text(on){return textP=textP||bytes(TEXT,__TSIZE__,on).then(b=>{const a=new TextDecoder().decode(b).trim().split("\n");if(a.length!==LINES)throw Error("text");B=CHAPS.map(n=>Array.from({length:n},()=>[]));for(const l of a){const[b,c,v,e,t]=l.split("|");B[b-1][c-1].push([+v,+e,t])}}).catch(e=>{textP=null;throw e})}
 function wait(t,p,bad){$("wait").hidden=false;$("V").hidden=$("H").hidden=$("pager").hidden=true;$("waitT").textContent=t;$("waitP").hidden=!!bad;$("waitP").style.setProperty("--p",(p*100|0)+"%");$("retry").hidden=!bad}
 let turn=0;
-async function load(){const me=++turn,k=S.pen;ready=false;try{wait(L.loadT,0);await text(p=>me===turn&&wait(L.loadT,p));if(me!==turn)return;wait(L.loadF(penName(k)),0);await font(k,p=>me===turn&&wait(L.loadF(penName(k)),p));if(me!==turn)return;ready=true;draw()}catch(e){if(me===turn)wait(L.fail,0,true)}}
+/* the page on show stays until the new hand is ready, and a saved one changes at once */
+async function load(){const me=++turn,k=S.pen,on=ready,say=(t,p)=>{if(me!==turn)return;if(on)$("penBtn").textContent=penName(k)+" "+(p*100|0)+"%";else wait(t,p)};
+ try{if(!B){say(L.loadT,0);await text(p=>say(L.loadT,p))}if(me!==turn)return;const slow=setTimeout(()=>say(L.loadF(penName(k)),0),250);
+  try{await font(k,p=>say(L.loadF(penName(k)),p))}finally{clearTimeout(slow)}if(me!==turn)return;shown=k;ready=true;$("note").hidden=true;draw();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
+ catch(e){if(me!==turn)return;if(on&&shown){S.pen=shown;put("pen",shown);labels();tell(L.fail)}else{ready=false;wait(L.fail,0,true)}}}
+let shown=null,tt;function tell(t){const x=$("note");x.textContent=t;x.hidden=false;clearTimeout(tt);tt=setTimeout(()=>x.hidden=true,4000)}
 
 /* the chapter */
-function chars(t){if(!S.mark)return esc(t);const own=PENS[S.pen].set,fol=PENS[S.pen].fset;return[...t].map(c=>c<"\u4e00"||c>"\u9fff"||own.has(c)?esc(c):`<span class="${fol&&fol.has(c)?"f":"b"}">${c}</span>`).join("")}
+function chars(t){if(!S.mark)return esc(t);const w=PENS[shown||S.pen],own=w.set,fol=w.fset;return[...t].map(c=>c<"\u4e00"||c>"\u9fff"||own.has(c)?esc(c):`<span class="${fol&&fol.has(c)?"f":"b"}">${c}</span>`).join("")}
 const body=t=>t.split(/(\[[^\]]*\])/).map(x=>x[0]==="["?`<span class="s">${chars(x.slice(1,-1))}</span>`:chars(x)).join("");
 function html(b,c){return`<h2>${chars(NAMES.tc[b-1]+(b===19?"第"+num(c)+"篇":"第"+num(c)+"章"))}</h2>`+B[b-1][c-1].map(([v,e,t])=>`<span class="v" data-v="${v}" role="button" tabindex="-1"><i class="n">${e>v?v+"-"+e:v}</i>${t?body(t):'<span class="gone">〔此節本文不載〕</span>'}</span>`).join("")}
 function size(){return SIZES[S.size]}
 function draw(end){
- if(!ready)return;const[b,c,v]=S.at,fs=size(),lh=Math.round(fs*1.62),vert=S.dir==="v";$("wait").hidden=true;$("V").hidden=!vert;$("H").hidden=vert;$("pager").hidden=false;
- const el=$(vert?"Vt":"H");$(vert?"H":"Vt").textContent="";el.classList.toggle("mark",S.mark);el.style.fontFamily=`"m-${S.pen}","PingFang TC","Noto Serif TC",serif`;el.style.fontSize=fs+"px";el.style.lineHeight=lh+"px";
+ if(!ready)return;const pen=shown||S.pen;const[b,c,v]=S.at,fs=size(),lh=Math.round(fs*1.62),vert=S.dir==="v";$("wait").hidden=true;$("V").hidden=!vert;$("H").hidden=vert;$("pager").hidden=false;
+ const el=$(vert?"Vt":"H");$(vert?"H":"Vt").textContent="";el.classList.toggle("mark",S.mark);el.style.fontFamily=`"m-${pen}","PingFang TC","Noto Serif TC",serif`;el.style.fontSize=fs+"px";el.style.lineHeight=lh+"px";
  if(vert){
   const W=Math.min(innerWidth||360,1280)-20-18,H=innerHeight-$("head").offsetHeight-$("pager").offsetHeight-20-18,n=Math.max(2,Math.floor(W/lh)),h=Math.max(6,Math.floor(H/fs))*fs;step=n*lh;
   const bx=$("Vb");bx.style.width=step+2+"px";bx.style.height=h+2+"px";bx.parentNode.style.width=step+18+"px";el.style.setProperty("--lh",lh+"px");el.style.height=h+"px";el.style.minWidth=step+"px";
@@ -98,13 +108,13 @@ $("find").onsubmit=e=>{e.preventDefault();const q=$("q").value.trim();if(!q||!B)
 $("hits").onclick=e=>{const b=e.target.closest("[data-r]");if(b){shut();open_(b.dataset.r.split("-").map(Number))}};
 
 /* masters */
-function pens(){$("pens").innerHTML=Object.entries(PENS).map(([k,p])=>`<button type="button" class="pen" data-pen="${k}" aria-pressed="${k===S.pen}"><svg viewBox="0 0 1000 1000" aria-hidden="true"><path fill="currentColor" d="${p.d}"/></svg><b>${p.zh}</b><span>${L.own(p.own)}</span></button>`).join("");const p=PENS[S.pen];$("penInfo").textContent=L.info(p);$("markBtn").textContent=S.mark?L.markOff:L.markOn;$("markKey").hidden=!S.mark;$("markKey").innerHTML=`<span>${L.k0}</span><br><span class="kb">${L.kb}</span>${p.fol?`<br><span class="kf">${L.kf}</span>`:""}`;$("src").innerHTML=Object.values(PENS).map(p=>`<p><b>${p.zh}</b> ${esc(p.src)}</p>`).join("")+`<p>${esc(CRED)}</p>`}
+function pens(){$("pens").innerHTML=Object.entries(PENS).map(([k,p])=>`<button type="button" class="pen" data-pen="${k}" aria-pressed="${k===S.pen}"><svg viewBox="0 0 1000 1000" aria-hidden="true"><path fill="currentColor" d="${p.d}"/></svg><b>${p.zh}</b><span>${L.own(p.own)}</span><span class="kept" data-kept="${k}"></span></button>`).join("");const p=PENS[S.pen];$("penInfo").textContent=L.info(p);$("markBtn").textContent=S.mark?L.markOff:L.markOn;$("markKey").hidden=!S.mark;$("markKey").innerHTML=`<span>${L.k0}</span><br><span class="kb">${L.kb}</span>${p.fol?`<br><span class="kf">${L.kf}</span>`:""}`;$("src").innerHTML=Object.values(PENS).map(p=>`<p><b>${p.zh}</b> ${esc(p.src)}</p>`).join("")+`<p>${esc(CRED)}</p>`}
 const CRED=__CRED__;
 $("penBtn").onclick=()=>{pens();saved();show("penDlg",$("penBtn"))};
 $("pens").onclick=e=>{const b=e.target.closest("[data-pen]");if(!b)return;const k=b.dataset.pen;if(k!==S.pen){S.at[2]=ready?firstV():S.at[2];S.pen=k;put("pen",k)}shut();load()};
 $("markBtn").onclick=()=>{S.at[2]=ready?firstV():S.at[2];S.mark=!S.mark;put("mark",S.mark);shut();draw()};
-async function saved(){if(!LIVE||!("caches"in self))return;let n=0;try{const c=await caches.open("calligraphy-bible-files");for(const k in PENS)if(await c.match("fonts/"+k+"-"+PENS[k].ver+".woff2"))n++}catch(e){return}$("allBtn").hidden=false;$("allBtn").disabled=n===6;$("allBtn").textContent=n===6?L.allOk:L.all}
-$("allBtn").onclick=async()=>{const b=$("allBtn"),ks=Object.keys(PENS);b.disabled=true;try{for(let i=0;i<ks.length;i++){b.textContent=L.allGo(i+1,ks.length);const r=await fetch("fonts/"+ks[i]+"-"+PENS[ks[i]].ver+".woff2");if(!r.ok)throw 0;await r.arrayBuffer()}setTimeout(saved,600)}catch(e){b.disabled=false;b.textContent=L.fail+" "+L.retry}};
+async function saved(){const box=await store();if(!box)return;let n=0;for(const k in PENS){const h=await box.match(full("fonts/"+k+"-"+PENS[k].ver+".woff2")).catch(()=>null);if(h){n++;const x=document.querySelector(`[data-kept="${k}"]`);if(x)x.textContent=L.kept}}$("allBtn").hidden=false;$("allBtn").disabled=n===6;$("allBtn").textContent=n===6?L.allOk:L.all}
+$("allBtn").onclick=async()=>{const b=$("allBtn"),ks=Object.keys(PENS);b.disabled=true;try{for(let i=0;i<ks.length;i++){b.textContent=L.allGo(i+1,ks.length);await bytes("fonts/"+ks[i]+"-"+PENS[ks[i]].ver+".woff2",PENS[ks[i]].size)}setTimeout(saved,500)}catch(e){b.disabled=false;b.textContent=L.fail+" "+L.retry}};
 
 function words(){document.title=L.app;document.querySelectorAll("[data-t]").forEach(x=>x.textContent=L[x.dataset.t]);document.querySelectorAll("[data-l]").forEach(x=>x.setAttribute("aria-label",L[x.dataset.l]));$("url").textContent=URL_;$("shWa").href="https://wa.me/?text="+encodeURIComponent(L.msg+"\n"+URL_);labels();if(ready)draw()}
 for(const p of Object.values(PENS)){p.set=new Set(p.chars);if(p.fchars)p.fset=new Set(p.fchars)}
