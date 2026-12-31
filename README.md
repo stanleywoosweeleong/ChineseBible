@@ -33,3 +33,5 @@ The fonts are still being checked, character by character.
 ## Font installer
 
 `install/` is a separate page that puts the six fonts on an iPhone (configuration profile), gives the TTF files to Android and computers, and turns short text into a picture. Build it with `python3 install/build.py`.
+
+These fonts hold about 5,400 traditional characters each, plus figures and English letters, so they also work for everyday text. The Bible app keeps its own smaller fonts. `install/s2t.js` (opencc-js, licence beside it) changes simplified text to traditional before the picture is drawn. `install/more/` holds the characters the Bible does not use; the page loads that file only when the text needs it.
