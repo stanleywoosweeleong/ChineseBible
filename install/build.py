@@ -39,7 +39,7 @@ for k,n in F.items():
     P[k]={"zh":D[k]["zh"],"name":name,"file":n+"-Bible","ver":D[k]["ver"],"own":D[k]["own"]+X["own"][k],"lw":X["lw"][k],"ttf":len(b),"mc":m.stat().st_size,"d":D[k]["d"]}
 base={c for c in base if c>126}
 for k,n in F.items():          # everyday characters, figures and letters, as a second web font
-    f=TTFont(r/f"files/{n}-Bible.ttf");o=subset.Options();o.layout_features=[];o.notdef_outline=True;z=subset.Subsetter(o);z.populate(unicodes=has-base);z.subset(f);f.flavor="woff2";f.save(r/f"more/{k}-1.woff2")
+    f=TTFont(r/f"files/{n}-Bible.ttf");o=subset.Options();o.layout_features=[];o.notdef_outline=True;z=subset.Subsetter(o);z.populate(unicodes=has-base);z.subset(f);f.flavor="woff2";f.save(r/f"more/{k}-2.woff2")
 pic=(r/"src/pic.js").read_text(encoding="utf-8")
 q=qrcode.QRCode(border=2,error_correction=qrcode.constants.ERROR_CORRECT_M);q.add_data(U);q.make();M=q.get_matrix()
 qr=f'<svg viewBox="0 0 {len(M)} {len(M)}" role="img" aria-label="QR" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path fill="#000" d="'+"".join(f"M{x} {y}h1v1h-1z" for y,R in enumerate(M) for x,v in enumerate(R) if v)+'"/></svg>'
