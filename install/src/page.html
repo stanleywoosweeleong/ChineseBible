@@ -63,12 +63,12 @@ details{border-top:2px solid var(--line);padding-top:12px}summary{font-weight:70
 <section data-for="pc"><h2>裝進電腦</h2><a class="go" id="dlP" download></a>
  <p><b>Windows：</b>打開下載的檔案，點左上角「安裝」。</p><p><b>Mac：</b>按兩下下載的檔案，點「安裝」。</p><p>然後重新打開 Word，選「<span class="nm"></span>」。</p></section>
 
-<section><h2>寫字成圖</h2><p>不用安裝。寫幾個字，做成圖片，用 WhatsApp 傳出去。</p>
- <textarea id="tx" maxlength="160" aria-label="要寫的字">上帝愛世人</textarea><p id="miss" class="bad" role="status" hidden></p>
+<section><h2>寫字成圖</h2><p>不用安裝。寫幾個字，做成圖片，用 WhatsApp 傳出去。簡體字會自動轉成繁體。</p>
+ <textarea id="tx" maxlength="160" aria-label="要寫的字">上帝愛世人</textarea><p id="tc" class="good" role="status" hidden></p><p id="miss" class="bad" role="status" hidden></p>
  <div class="g g2" role="group" aria-label="排版"><button type="button" class="b" data-dir="v">豎排</button><button type="button" class="b" data-dir="h">橫排</button></div>
  <img id="pv" alt="你寫的字"><p id="pvM" role="status" hidden></p><button type="button" class="go gr" id="snd">傳送圖片</button></section>
 
-<details><summary>字體裏有甚麼字</summary><div><p>每套字體有和合本聖經用到的 3,092 個繁體字和中文標點。沒有數字 0 至 9、英文字母，簡體字也很少。沒有的字，手機會用另一種字體顯示。</p><p id="ownN"></p><p>字的來源，請看<a href="../">書法聖經</a>裏的「字的來源」。</p></div></details>
+<details><summary>字體裏有甚麼字</summary><div><p>每套字體約有 __NUM__ 個繁體字，包括和合本聖經的全部用字和日常用字，還有標點、數字和英文字母。簡體字不在字體裏；「寫字成圖」會自動轉成繁體。</p><p>數字和英文字母不是書法家寫的，是按他的筆畫粗細另外畫的。</p><p id="ownN"></p><p>字的來源，請看<a href="../">書法聖經</a>裏的「字的來源」。</p></div></details>
 <a class="go alt" href="../">回到書法聖經</a>
 <p class="wb-row">更多軟件：<a class="wb-link" href="https://woobrothers.my/" translate="no">Woo Brothers · woobrothers.my</a></p>
 </main>
@@ -78,7 +78,7 @@ details{border-top:2px solid var(--line);padding-top:12px}summary{font-weight:70
 <div class="share-actions"><a id="shareWa" class="btn-wa" href="https://wa.me/" target="_blank" rel="noopener"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9.2 9.6c.2 1.9 2.4 4.3 4.6 4.8l1.2-1.2 1.9.9c-.2 1.1-1 1.7-2 1.7-3.4-.3-6.4-3.4-6.7-6.7 0-1 .6-1.8 1.7-2l.9 1.9z" fill="currentColor" stroke="none"/></svg><span>用 WhatsApp 分享</span></a><button type="button" id="shareCopy" class="btn-sec"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg><span>複製連結</span></button><button type="button" id="shareMore" class="btn-sec" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.3M8.3 13.2l7.4 4.3"/></svg><span>更多選項</span></button></div><p id="shareStatus" class="share-status" role="status" aria-live="polite"></p></div></div>
 <script>
 (()=>{"use strict";
-const PENS=__PENS__,HAS=new Set("__HAS__"),URL_="https://stanleywoosweeleong.github.io/ChineseBible/install/",L={picBy:n=>n+"書體"},$=i=>document.getElementById(i),all=(q,f)=>document.querySelectorAll(q).forEach(f);
+const PENS=__PENS__,BASE=new Set("__HAS__"),MORE=new Set("__MORE__"),SIMP=new Set("__SIMP__"),FIX=__FIX__,HAS=new Set([...BASE,...MORE]),URL_="https://stanleywoosweeleong.github.io/ChineseBible/install/",$=i=>document.getElementById(i),all=(q,f)=>document.querySelectorAll(q).forEach(f);
 let S={pen:"yan",dir:"v",k:0};try{S={...S,...JSON.parse(localStorage.getItem("font-installer")||"{}")}}catch(e){}if(!PENS[S.pen])S.pen="yan";
 const save=()=>{try{localStorage.setItem("font-installer",JSON.stringify({pen:S.pen,dir:S.dir,k:S.k}))}catch(e){}};
 const ua=navigator.userAgent,isI=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);let os=isI?"ios":/Android/.test(ua)?"and":"pc";
@@ -90,14 +90,21 @@ function setOs(){all("[data-os]",b=>b.setAttribute("aria-pressed",b.dataset.os==
 function setPen(){const p=PENS[S.pen],mb=n=>"約 "+Math.max(1,Math.round(n/1048576))+" MB";all("[data-pen]",b=>b.setAttribute("aria-pressed",b.dataset.pen===S.pen));all(".nm",e=>e.textContent=p.name);all(".fn",e=>e.textContent=p.file+".ttf");$("inList").textContent=p.name;
  $("dlI").href="files/"+p.file+".mobileconfig";$("dlI").textContent=`安裝${p.zh}字體（${mb(p.mc)}）`;for(const i of["dlA","dlP"]){$(i).href="files/"+p.file+".ttf";$(i).textContent=`下載${p.zh}字體（${mb(p.ttf)}）`}draw()}
 $("pens").innerHTML=Object.entries(PENS).map(([k,p])=>`<button type="button" class="b pen" data-pen="${k}"><svg viewBox="0 0 1000 1000" fill="currentColor" aria-hidden="true"><path d="${p.d}"/></svg>${p.zh}</button>`).join("");
-const got={};const font=k=>got[k]=got[k]||(async()=>{const f=new FontFace("m-"+k,`url(../fonts/${k}-${PENS[k].ver}.woff2)`);document.fonts.add(await f.load())})().catch(e=>{delete got[k];throw e});
+const got={},load=(n,u)=>got[n]=got[n]||(async()=>{const f=new FontFace(n,`url(${u})`);document.fonts.add(await f.load())})().catch(e=>{delete got[n];throw e});
+/* everyday characters, figures and letters are a second file, fetched only when the text needs them */
+const font=(k,t)=>Promise.all([load("m-"+k,`../fonts/${k}-${PENS[k].ver}.woff2`),[...t].some(c=>/\S/.test(c)&&!BASE.has(c)||c>" "&&c<"\u007f")?load("x-"+k,`more/${k}-1.woff2`):0]);
+/* simplified to traditional, word by word, so that 头发 and 发财 each get the right 發 or 髮 */
+let conv;const s2t=()=>conv=conv||new Promise((ok,no)=>{const s=document.createElement("script");s.src="s2t.js";s.onload=()=>ok(OpenCC.Converter({from:"cn",to:"hk"}));s.onerror=()=>{conv=null;s.remove();no(Error("s2t"))};document.head.append(s)});
+const trad=async t=>{const z=[...t].some(c=>SIMP.has(c)||c>="\u3400"&&!HAS.has(c))?(await s2t())(t):t;return[...z].map(c=>FIX[c]&&!HAS.has(c)?FIX[c]:c).join("")};
 let job=0,file=null,pu;
-async function draw(){const me=++job,k=S.pen,t=$("tx").value.trim().replace(/\s*\n\s*/g,"\n"),bt=$("snd"),say=m=>{$("pvM").textContent=m;$("pvM").hidden=!m};file=null;bt.disabled=true;all("[data-dir]",b=>b.setAttribute("aria-pressed",b.dataset.dir===S.dir));
+async function draw(){const me=++job,k=S.pen,raw=$("tx").value.trim().replace(/\s*\n\s*/g,"\n"),bt=$("snd"),say=m=>{$("pvM").textContent=m;$("pvM").hidden=!m};file=null;bt.disabled=true;all("[data-dir]",b=>b.setAttribute("aria-pressed",b.dataset.dir===S.dir));
+ if(!raw){$("pv").hidden=$("miss").hidden=$("tc").hidden=true;return say("")}
+ say(got["m-"+k]?"":"正在載入字體…");let t;try{t=await trad(raw)}catch(e){if(me===job)say("繁體字表載入失敗，請檢查網絡，再試一次。");return}if(me!==job)return;
+ $("tc").hidden=t===raw;$("tc").textContent=t===raw?"":"已轉成繁體："+t.replace(/\n/g," ");
  const no=[...new Set([...t].filter(c=>/\S/.test(c)&&!HAS.has(c)))];$("miss").hidden=!no.length;$("miss").textContent=no.length?`字體裏沒有：${no.join("")}。會用手機的字代替。`:"";
- if(!t){$("pv").hidden=true;return say("")}
- say(got[k]?"":"正在載入字體…");try{await font(k)}catch(e){if(me===job)say("字體載入失敗，請檢查網絡，再點一次書法家的名字。");return}if(me!==job)return;
- const v=S.dir==="v",z=best(t,"",v);if(!z.ok){$("pv").hidden=true;return say("字太多或行數太多，請寫少一些。")}
- const b=await new Promise(r=>picture("",z,k,v).toBlob(r,"image/jpeg",.93));if(me!==job)return;if(!b)return say("圖片做不出來，請再試一次。");
+ try{await font(k,t)}catch(e){if(me===job)say("字體載入失敗，請檢查網絡，再點一次書法家的名字。");return}if(me!==job)return;
+ const v=S.dir==="v",z=best(t,v);if(!z.ok){$("pv").hidden=true;return say("字太多或行數太多，請寫少一些。")}
+ const b=await new Promise(r=>picture(z,k,v).toBlob(r,"image/jpeg",.93));if(me!==job)return;if(!b)return say("圖片做不出來，請再試一次。");
  file=new File([b],"shufa.jpg",{type:"image/jpeg"});if(pu)URL.revokeObjectURL(pu);pu=URL.createObjectURL(b);$("pv").src=pu;$("pv").hidden=false;say("");bt.disabled=false}
 $("snd").onclick=async()=>{if(!file)return;if(navigator.canShare&&navigator.canShare({files:[file]}))try{await navigator.share({files:[file]});return}catch(e){if(e.name==="AbortError")return}const a=document.createElement("a");a.href=pu;a.download=file.name;document.body.append(a);a.click();a.remove();$("pvM").textContent="圖片已下載。也可以長按圖片來儲存。";$("pvM").hidden=false};
 let tm;$("tx").oninput=()=>{clearTimeout(tm);file=null;$("snd").disabled=true;tm=setTimeout(draw,300)};
