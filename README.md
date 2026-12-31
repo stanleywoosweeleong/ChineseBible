@@ -9,6 +9,8 @@ The whole Chinese Bible in the hand of one of six masters: 颜真卿, 欧阳询,
 - `text/cuv-3.txt`: `book|chapter|verse|last verse|text`, 31,032 lines. `[ ]` marks words the translators added. Eleven verses that this edition gives only as a note begin with （有古卷加：. Those notes are from the public-domain text at https://ebible.org/cmn-cu89t/.
 - `sw.js`: updates itself. No version to bump.
 
+The previous number of each font and of the text stays in the folder, for phones that still have the older page. Delete only files two versions old.
+
 **To correct a font or the text:** give the file a new number (`yan-2.woff2`, `cuv-3.txt`). Font numbers are `ver` in `src/data.json`; the text name is in `src/app.js`. Then build. Files with an old number are never fetched again by a phone that has them.
 
 ## Where the characters come from
