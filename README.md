@@ -19,7 +19,7 @@ Each font takes the master's own characters first. The rest are built from strok
 | 颜真卿 | 741 | 多宝塔碑; 麻姑仙坛记, Tokyo National Museum TB-1372. Another 167 by 何绍基, TB-1328 |
 | 欧阳询 | 479 | 九成宫醴泉铭 TB-75; 皇甫诞碑 TB-1367 |
 | 柳公权 | 494 | 神策军碑; 玄秘塔碑 |
-| 赵孟頫 | 664 | 快雪时晴帖跋, National Palace Museum, Taipei; 张总管墓志铭; 洛神赋 |
+| 赵孟頫 | 625 | 快雪时晴帖跋, National Palace Museum, Taipei; 张总管墓志铭; 洛神赋 |
 | 王羲之 | 571 | 兰亭序, Tang tracing copy; 快雪时晴帖, Tang copy, National Palace Museum, Taipei; 集王圣教序 TB-1364, put together in 672 from his characters |
 | 苏轼 | 256 | 赤壁赋, National Palace Museum, Taipei (open data); 寒食帖; 表忠观碑 TB-687. Another 6 by 文徵明, who wrote the lost opening of 赤壁赋 |
 
