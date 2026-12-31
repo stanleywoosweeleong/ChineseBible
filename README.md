@@ -29,3 +29,7 @@ The fonts are still being checked, character by character.
 
 ## Bible text
 和合本, 1919, 上帝 edition, traditional characters, from midvash/bible-data. The Hong Kong Bible Society has claimed rights in Hong Kong and Macau.
+
+## Font installer
+
+`install/` is a separate page that puts the six fonts on an iPhone (configuration profile), gives the TTF files to Android and computers, and turns short text into a picture. Build it with `python3 install/build.py`.
