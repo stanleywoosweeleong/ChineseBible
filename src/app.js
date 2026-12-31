@@ -6,6 +6,7 @@ const L={app:"書法聖經",size:"字體大小",share:"分享",close:"關閉",op
 penT:"選擇書法家",info:p=>`${p.zh}（${p.era}）。聖經用字 3,089 個，其中 ${p.own} 個取自他的原作${p.fol?`，${p.fol} 個取自${p.folT}`:""}，約佔經文 ${p.pct}%。其餘用同一來源的筆畫和偏旁拼成。`,own:n=>`原字 ${n}`,
 markOn:"標出哪些字不是原字",markOff:"不再標出",kb:"紅色：拼成的字",kf:n=>`藍色：${n}所寫`,k0:"黑色：原字",all:"儲存六家字體（約 15 MB）",allGo:(a,b)=>`正在下載 ${a} / ${b}`,allOk:"✓ 六家字體已存好",srcT:"字的來源",kept:"已存",full:"全螢幕閱讀",out:"退出全螢幕",tipL:"下一頁",tipM:"點中間退出",tipR:"上一頁",tipH:"點畫面退出",
 next:"下一頁",prev:"上一頁",nextC:"下一章",prevC:"上一章",loadF:n=>`正在載入${n}的字`,loadT:"正在載入經文",fail:"載入失敗，請檢查網絡。",retry:"再試一次",none:"找不到。請試試更短的詞。",hits:(n,m)=>n>m?`共 ${n} 節，先列出 ${m} 節`:`共 ${n} 節`,wa:"用 WhatsApp 分享",waT:"只傳文字",rng:"選擇多節",rngH:"先點第一節，再點最後一節。",rngAll:"全章",picN:n=>`（${n} 張）`,picW:"正在製作圖片…",picX:n=>`超過 ${n} 張圖片，請少選幾節`,pic:n=>`傳送${n}書法圖片`,picHold:"長按圖片，即可儲存或傳送。",picDl:n=>"下載圖片"+(n?" "+n:""),picBy:n=>`${n}書體 · 書法聖經`,copyV:"複製經文",copyL:"複製連結",copied:"已複製",
+pdf:"整卷存成 PDF",pdfT:n=>`把${n}存成 PDF`,pdfMore:"換一卷書",paper:"紙張",ptT:"字的大小",ps:"小",pm:"中",pl:"大",penL:"書法家",pdfGo:"製作 PDF",pdfW:"正在製作…",pdfC:(a,b)=>`正在製作 ${a} / ${b}`,pdfN:(n,m)=>`✓ 做好了：${n} 頁，${m} MB`,pdfSend:"傳送 PDF",pdfDl:"下載 PDF",pdfOld:"手機系統太舊，做不了 PDF。請先更新手機系統。",
 inst:"把字體裝進手機",shareT:"分享軟件",scan:"用手機相機掃描，即可打開。",more:"更多軟件：",ios:"iPhone：在 Safari 點「分享」，再點「加入主畫面」，離線也能讀。",msg:"書法聖經：用六大書法家的字讀聖經，可豎排或橫排。免費，可離線。",update:"新版本已備好，點這裏更新。",cv:"和合本"};
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const KEY="calligraphy-bible.";const get=(k,d)=>{try{const v=localStorage.getItem(KEY+k);return v===null?d:JSON.parse(v)}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem(KEY+k,JSON.stringify(v))}catch(e){}};
@@ -168,6 +169,7 @@ function opts(){document.querySelector(".sz .g").style.fontFamily=`"m-${shown||S
 const dirs=opts;
 $("optBtn").onclick=()=>{opts();show("optDlg",$("optBtn"))};
 
+__PDF__
 /* book, chapter, search */
 const RIB='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-5-6 5z"/></svg>';
 let list=[];
@@ -180,10 +182,12 @@ $("refBtn").onclick=()=>{test=S.at[0]>39?1:0;$("q").value="";books();show("refDl
 $("tests").onclick=e=>{const b=e.target.closest("[data-test]");if(b){test=+b.dataset.test;books()}};
 $("books").onclick=e=>{const b=e.target.closest("[data-b]");if(!b)return;pb=+b.dataset.b;if(CHAPS[pb-1]===1){shut();open_([pb,1,1]);return}$("refT").textContent=name(pb)+" · "+L.chap;$("books").hidden=$("tests").hidden=true;$("chaps").hidden=false;$("chaps").innerHTML=Array.from({length:CHAPS[pb-1]},(_,i)=>`<button type="button" class="b1" data-c="${i+1}" aria-pressed="${pb===S.at[0]&&i+1===S.at[1]}">${i+1}</button>`).join("");document.querySelector("#refDlg .card").scrollTop=0};
 $("chaps").onclick=e=>{const b=e.target.closest("[data-c]");if(b){shut();open_([pb,+b.dataset.c,1])}};
+/* people may type a modern name or spelling: the text has the older one */
+const ALT="撒馬利亞>撒瑪利亞|呂便>流便|泰爾>推羅|米底亞>瑪代|大流士>大利烏|塞魯士>古列|居魯士>古列|幼發拉底>伯拉|西奈>西乃|黎巴嫩>利巴嫩|凱撒>該撒|希臘>希利尼|亞細亞>亞西亞|阿拉伯>亞拉伯|亞歷山大>亞力山大|亞歷山大>亞力山太|伊利莎白>以利沙伯|克里特>革哩底|塞浦路斯>居比路|美索不達米亞>米所波大米|意大利>義大利|低加坡里>低加波利|克勞第>革老丟|司提法那>司提反|宙斯>丟斯|百妮基>百尼基|底格里斯>希底結|利比亞>呂彼亞|西班牙>士班雅|馬耳他>米利大|伊壁鳩魯>以彼古羅|衣索匹亞>埃提阿伯|亞得里亞>亞底亞|奧古斯都>亞古士督|甘大基>干大基|杜達>丟大|腓尼基>非尼基|菲尼基>非尼基|德提>德丟|友阿蝶>友阿爹|尼西謀>尼西母|坡里>波里|坡里>波立|毗列色>毗尼色|大馬士革>大馬色|尼哥德慕>尼哥底母|警醒>儆醒|不致>不至|重新>從新|盾牌>籐牌|姐>姊|借着>藉着|著>着|裡>裏|什麼>甚麼|神>上帝".split("|").map(x=>x.split(">")),alt=w=>{for(const [a,b] of ALT)for(const x of [...w])if(x.includes(a)&&!x.includes(b))w.push(x.split(a).join(b));return [...new Set(w)]};
 const S2T=__S2T__,trad=s=>[...s].map(c=>S2T[c]||c).join("");
 function parse(q){const m=/^(.*?)[\s第]*(\d+)\s*(?:[章篇:：.\s]\s*(\d+)?)?\s*[节節]?$/.exec(q.trim());if(!m||!m[1].trim())return null;const k=m[1].toLowerCase().replace(/[\s.]/g,"");let b=0;for(const l of["zh","tc"]){const a=NAMES[l].map(x=>x.toLowerCase().replace(/\s/g,""));let i=a.indexOf(k);if(i<0&&k.length>1)i=a.findIndex(x=>x.startsWith(k));if(i>=0){b=i+1;break}}return b&&okAt([b,+m[2],1])?[b,+m[2],+(m[3]||1)]:null}
 $("find").onsubmit=e=>{e.preventDefault();const q=$("q").value.trim();if(!q||!B)return;const r=parse(q);if(r){const x=B[r[0]-1][r[1]-1].find(y=>y[0]<=r[2]&&y[1]>=r[2]);shut();open_([r[0],r[1],x?x[0]:1]);return}
- const w=[...new Set([q,trad(q)])],o=[];let n=0;B.forEach((b,i)=>b.forEach((c,j)=>c.forEach(([v,,t])=>{const p=t.replace(/[\[\]]/g,""),k=w.find(z=>p.includes(z));if(k){n++;if(o.length<100){const a=p.indexOf(k);o.push(`<button type="button" class="hit" data-r="${i+1}-${j+1}-${v}"><b>${esc(ref(i+1,j+1,v))}</b> ${esc(p.slice(0,a))}<mark>${esc(k)}</mark>${esc(p.slice(a+k.length))}</button>`)}}})));
+ const w=alt([q,trad(q)]),o=[];let n=0;B.forEach((b,i)=>b.forEach((c,j)=>c.forEach(([v,,t])=>{const p=t.replace(/[\[\]]/g,""),k=w.find(z=>p.includes(z));if(k){n++;if(o.length<100){const a=p.indexOf(k);o.push(`<button type="button" class="hit" data-r="${i+1}-${j+1}-${v}"><b>${esc(ref(i+1,j+1,v))}</b> ${esc(p.slice(0,a))}<mark>${esc(k)}</mark>${esc(p.slice(a+k.length))}</button>`)}}})));
  $("tests").hidden=$("books").hidden=$("bms").hidden=$("chaps").hidden=true;$("hits").hidden=false;$("hits").innerHTML=n?`<p><b>${L.hits(n,o.length)}</b></p>`+o.join(""):`<p><b>${L.none}</b></p>`;$("q").blur()};
 $("hits").onclick=e=>{const b=e.target.closest("[data-r]");if(b){shut();open_(b.dataset.r.split("-").map(Number))}};
 
