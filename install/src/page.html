@@ -92,7 +92,7 @@ function setPen(){const p=PENS[S.pen],mb=n=>"約 "+Math.max(1,Math.round(n/10485
 $("pens").innerHTML=Object.entries(PENS).map(([k,p])=>`<button type="button" class="b pen" data-pen="${k}"><svg viewBox="0 0 1000 1000" fill="currentColor" aria-hidden="true"><path d="${p.d}"/></svg>${p.zh}</button>`).join("");
 const got={},load=(n,u)=>got[n]=got[n]||(async()=>{const f=new FontFace(n,`url(${u})`);document.fonts.add(await f.load())})().catch(e=>{delete got[n];throw e});
 /* everyday characters, figures and letters are a second file, fetched only when the text needs them */
-const font=(k,t)=>Promise.all([load("m-"+k,`../fonts/${k}-${PENS[k].ver}.woff2`),[...t].some(c=>/\S/.test(c)&&!BASE.has(c)||c>" "&&c<"\u007f")?load("x-"+k,`more/${k}-2.woff2`):0]);
+const font=(k,t)=>Promise.all([load("m-"+k,`../fonts/${k}-${PENS[k].ver}.woff2`),[...t].some(c=>/\S/.test(c)&&!BASE.has(c)||c>" "&&c<"\u007f")?load("x-"+k,`more/${k}-${PENS[k].more}.woff2`):0]);
 /* simplified to traditional, word by word, so that 头发 and 发财 each get the right 發 or 髮 */
 let conv;const s2t=()=>conv=conv||new Promise((ok,no)=>{const s=document.createElement("script");s.src="s2t.js";s.onload=()=>ok(OpenCC.Converter({from:"cn",to:"hk"}));s.onerror=()=>{conv=null;s.remove();no(Error("s2t"))};document.head.append(s)});
 const trad=async t=>{const z=[...t].some(c=>SIMP.has(c)||c>="\u3400"&&!HAS.has(c))?(await s2t())(t):t;return[...z].map(c=>FIX[c]&&!HAS.has(c)?FIX[c]:c).join("")};

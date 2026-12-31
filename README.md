@@ -21,7 +21,7 @@ Each font takes the master's own characters first. The rest are built from strok
 | 柳公权 | 494 | 神策军碑; 玄秘塔碑 |
 | 赵孟頫 | 645 | 张总管墓志铭; 洛神赋 |
 | 王羲之 | 499 | 集王圣教序 TB-1364, put together in 672 from his characters |
-| 苏轼 | 147 | 寒食帖; 表忠观碑 TB-687 |
+| 苏轼 | 320 | 赤壁赋, National Palace Museum, Taipei (open data); 寒食帖; 表忠观碑 TB-687. Another 6 by 文徵明, who wrote the lost opening of 赤壁赋 |
 
 Tokyo National Museum images: ColBase (https://colbase.nich.go.jp), cropped and made into fonts. Stroke positions of built characters were guided by Make Me a Hanzi (Arphic Public License) and CJKVI-IDS.
 
