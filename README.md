@@ -16,11 +16,11 @@ Each font takes the master's own characters first. The rest are built from strok
 
 | Master | His own | Source |
 |---|---|---|
-| 颜真卿 | 702 | 多宝塔碑; 麻姑仙坛记, Tokyo National Museum TB-1372. Another 167 by 何绍基, TB-1328 |
-| 欧阳询 | 420 | 九成宫醴泉铭 TB-75; 皇甫诞碑 TB-1367 |
-| 柳公权 | 443 | 神策军碑; 玄秘塔碑 |
-| 赵孟頫 | 613 | 快雪时晴帖跋, National Palace Museum, Taipei; 张总管墓志铭; 洛神赋 |
-| 王羲之 | 535 | 兰亭序, Tang tracing copy; 快雪时晴帖, Tang copy, National Palace Museum, Taipei; 集王圣教序 TB-1364, put together in 672 from his characters |
+| 颜真卿 | 717 | 多宝塔碑; 麻姑仙坛记, Tokyo National Museum TB-1372. Another 167 by 何绍基, TB-1328 |
+| 欧阳询 | 450 | 九成宫醴泉铭 TB-75; 皇甫诞碑 TB-1367 |
+| 柳公权 | 463 | 神策军碑; 玄秘塔碑 |
+| 赵孟頫 | 641 | 快雪时晴帖跋, National Palace Museum, Taipei; 张总管墓志铭; 洛神赋 |
+| 王羲之 | 556 | 兰亭序, Tang tracing copy; 快雪时晴帖, Tang copy, National Palace Museum, Taipei; 集王圣教序 TB-1364, put together in 672 from his characters |
 | 苏轼 | 256 | 赤壁赋, National Palace Museum, Taipei (open data); 寒食帖; 表忠观碑 TB-687. Another 6 by 文徵明, who wrote the lost opening of 赤壁赋 |
 
 Tokyo National Museum images: ColBase (https://colbase.nich.go.jp), cropped and made into fonts. Stroke positions of built characters were guided by Make Me a Hanzi (Arphic Public License) and CJKVI-IDS.
