@@ -6,7 +6,7 @@ const L={app:"書法聖經",size:"字體大小",share:"分享",close:"關閉",op
 penT:"選擇書法家",info:p=>`${p.zh}（${p.era}）。聖經用字 3,092 個，其中 ${p.own} 個取自他的原作${p.fol?`，${p.fol} 個取自何紹基臨寫的顏體`:""}，約佔經文 ${p.pct}%。其餘用同一來源的筆畫和偏旁拼成。`,own:n=>`原字 ${n}`,
 markOn:"標出哪些字不是原字",markOff:"不再標出",kb:"紅色：拼成的字",kf:"藍色：何紹基所寫",k0:"黑色：原字",all:"儲存六家字體（約 15 MB）",allGo:(a,b)=>`正在下載 ${a} / ${b}`,allOk:"✓ 六家字體已存好",srcT:"字的來源",kept:"已存",full:"全螢幕閱讀",out:"退出全螢幕",tipL:"‹ 下一頁",tipM:"點中間退出",tipR:"上一頁 ›",tipH:"點畫面退出",
 next:"下一頁",prev:"上一頁",nextC:"下一章",prevC:"上一章",loadF:n=>`正在載入${n}的字`,loadT:"正在載入經文",fail:"載入失敗，請檢查網絡。",retry:"再試一次",none:"找不到。請試試更短的詞。",hits:(n,m)=>n>m?`共 ${n} 節，先列出 ${m} 節`:`共 ${n} 節`,wa:"用 WhatsApp 分享",waT:"只傳文字",rng:"選擇多節",rngH:"先點第一節，再點最後一節。",rngAll:"全章",picN:n=>`（${n} 張）`,picW:"正在製作圖片…",picX:n=>`超過 ${n} 張圖片，請少選幾節`,pic:n=>`傳送${n}書法圖片`,picHold:"長按圖片，即可儲存或傳送。",picDl:n=>"下載圖片"+(n?" "+n:""),picBy:n=>`${n}書體 · 書法聖經`,copyV:"複製經文",copyL:"複製連結",copied:"已複製",
-shareT:"分享軟件",scan:"用手機相機掃描，即可打開。",more:"更多軟件：",ios:"iPhone：在 Safari 點「分享」，再點「加入主畫面」，離線也能讀。",msg:"書法聖經：用六大書法家的字讀聖經，可豎排或橫排。免費，可離線。",update:"新版本已備好，點這裏更新。",cv:"和合本"};
+inst:"把字體裝進手機",shareT:"分享軟件",scan:"用手機相機掃描，即可打開。",more:"更多軟件：",ios:"iPhone：在 Safari 點「分享」，再點「加入主畫面」，離線也能讀。",msg:"書法聖經：用六大書法家的字讀聖經，可豎排或橫排。免費，可離線。",update:"新版本已備好，點這裏更新。",cv:"和合本"};
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const KEY="calligraphy-bible.";const get=(k,d)=>{try{const v=localStorage.getItem(KEY+k);return v===null?d:JSON.parse(v)}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem(KEY+k,JSON.stringify(v))}catch(e){}};
 const SIZES=[24,30,37,46];

@@ -22,10 +22,17 @@ li svg{width:112px;height:auto;display:block}li b{display:block;font-size:1.06re
 textarea{width:100%;min-height:104px;border:2px solid var(--line);border-radius:10px;background:#fff;padding:10px 12px;resize:vertical;font-size:1.1rem}
 #pv{width:100%;display:block;border-radius:8px;border:1.5px solid var(--line)}
 details{border-top:2px solid var(--line);padding-top:12px}summary{font-weight:700;font-size:1.08rem;cursor:pointer;min-height:44px;display:list-item;line-height:44px}details>div{display:grid;gap:12px;padding-top:6px}
-.qr{display:grid;justify-items:center;gap:8px;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:14px;text-align:center;overflow-wrap:anywhere}.qr svg{width:190px;height:190px}
+.wb-row{font-size:1rem}.wb-link{font-weight:700;color:var(--red);white-space:nowrap}
+.sheet{position:fixed;inset:0;z-index:30;background:rgba(20,14,10,.6);display:grid;place-items:center;overflow:auto;padding:14px}
+.sheet-card{position:relative;background:var(--page);border-radius:18px;padding:22px 18px;width:min(420px,100%);display:grid;justify-items:center;gap:12px;text-align:center}
+.sheet-x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:#EADFC8;font-size:1.5rem;line-height:1}
+.qr-box{background:#fff;padding:12px;border-radius:16px;width:min(232px,60vw);box-shadow:0 0 0 1px var(--line)}.qr-box svg{display:block;width:100%;height:auto}
+.share-url{width:100%;font:600 .9rem/1.45 ui-monospace,Menlo,Consolas,monospace;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;word-break:break-all;-webkit-user-select:all;user-select:all}
+.share-actions{display:grid;gap:10px;width:100%}.btn-wa,.btn-sec{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border-radius:14px;font-weight:700;font-size:1.05rem;text-decoration:none}.btn-wa{background:#25D366;color:#073B1C}.btn-sec{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.share-status{font-weight:700;color:var(--ok)}.share-status.err{color:#9A1B10}.share-status:empty{display:none}
 .bad{color:#9A1B10;font-weight:700}.good{color:var(--ok);font-weight:700}
 </style>
-<div class="head"><div class="bar"><img src="icons/font-installer-icon-192.png" alt=""><h1>書法字體安裝</h1><button type="button" id="aa" aria-label="字體大小">Aa</button><button type="button" id="sh" aria-label="分享"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7.500 7.500L12 3l4.500 4.500M5 12v8h14v-8"/></svg></button></div></div>
+<div class="head"><div class="bar"><img src="icons/font-installer-icon-192.png" alt=""><h1>書法字體安裝</h1><button type="button" id="aa" aria-label="字體大小">Aa</button><button type="button" id="shareBtn" aria-label="分享軟件" aria-haspopup="dialog"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.3M8.3 13.2l7.4 4.3"/></svg></button></div></div>
 <main>
 <div class="g g3" role="group" aria-label="你用甚麼"><button type="button" class="b" data-os="ios">iPhone<br>iPad</button><button type="button" class="b" data-os="and">Android</button><button type="button" class="b" data-os="pc">電腦</button></div>
 <section><h2>選一家的字</h2><div class="g g3" id="pens" role="group" aria-label="選一家的字"></div></section>
@@ -62,8 +69,13 @@ details{border-top:2px solid var(--line);padding-top:12px}summary{font-weight:70
  <img id="pv" alt="你寫的字"><p id="pvM" role="status" hidden></p><button type="button" class="go gr" id="snd">傳送圖片</button></section>
 
 <details><summary>字體裏有甚麼字</summary><div><p>每套字體有和合本聖經用到的 3,092 個繁體字和中文標點。沒有數字 0 至 9、英文字母，簡體字也很少。沒有的字，手機會用另一種字體顯示。</p><p id="ownN"></p><p>字的來源，請看<a href="../">書法聖經</a>裏的「字的來源」。</p></div></details>
-<details id="shD"><summary>分享這個軟件</summary><div><div class="qr">__QR__<b>書法字體安裝</b><span>stanleywoosweeleong.github.io/ChineseBible/install/</span><span>Woo Brothers 製作，免費使用</span></div><a class="go gr" target="_blank" rel="noopener" id="wa">用 WhatsApp 分享</a></div></details>
+<a class="go alt" href="../">回到書法聖經</a>
+<p class="wb-row">更多軟件：<a class="wb-link" href="https://woobrothers.my/" translate="no">Woo Brothers · woobrothers.my</a></p>
 </main>
+<!-- share box: Woo Brothers standard, the same parts and order as the sibling apps -->
+<div id="shareDlg" class="sheet" role="dialog" aria-modal="true" aria-labelledby="shareTitle" hidden><div class="sheet-card"><button type="button" class="sheet-x" id="shareClose" aria-label="關閉">×</button><h2 id="shareTitle">分享軟件</h2><div class="qr-box">__QR__</div><p>用手機相機掃描，即可打開。</p>
+<p class="wb-row">更多軟件：<a class="wb-link" href="https://woobrothers.my/" translate="no">Woo Brothers · woobrothers.my</a></p><p id="shareUrl" class="share-url" tabindex="0" translate="no"></p>
+<div class="share-actions"><a id="shareWa" class="btn-wa" href="https://wa.me/" target="_blank" rel="noopener"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9.2 9.6c.2 1.9 2.4 4.3 4.6 4.8l1.2-1.2 1.9.9c-.2 1.1-1 1.7-2 1.7-3.4-.3-6.4-3.4-6.7-6.7 0-1 .6-1.8 1.7-2l.9 1.9z" fill="currentColor" stroke="none"/></svg><span>用 WhatsApp 分享</span></a><button type="button" id="shareCopy" class="btn-sec"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg><span>複製連結</span></button><button type="button" id="shareMore" class="btn-sec" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.3M8.3 13.2l7.4 4.3"/></svg><span>更多選項</span></button></div><p id="shareStatus" class="share-status" role="status" aria-live="polite"></p></div></div>
 <script>
 (()=>{"use strict";
 const PENS=__PENS__,HAS=new Set("__HAS__"),URL_="https://stanleywoosweeleong.github.io/ChineseBible/install/",L={picBy:n=>n+"書體"},$=i=>document.getElementById(i),all=(q,f)=>document.querySelectorAll(q).forEach(f);
@@ -71,7 +83,7 @@ let S={pen:"yan",dir:"v",k:0};try{S={...S,...JSON.parse(localStorage.getItem("fo
 const save=()=>{try{localStorage.setItem("font-installer",JSON.stringify({pen:S.pen,dir:S.dir,k:S.k}))}catch(e){}};
 const ua=navigator.userAgent,isI=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);let os=isI?"ios":/Android/.test(ua)?"and":"pc";
 /* only Safari hands a font profile to iPhone Settings */
-$("saf").hidden=!(isI&&(/CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|GSA\/|FBAN|FBAV|Instagram|Line\/|MicroMessenger/.test(ua)||!/Safari\//.test(ua)));
+$("saf").hidden=!(isI&&(/CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|GSA\/|FBAN|FBAV|Instagram|Line\/|MicroMessenger/.test(ua)||!/Safari\//.test(ua)||navigator.standalone===true));
 __PIC__
 const size=()=>document.documentElement.style.setProperty("--k",[1,1.15,1.3][S.k]||1);
 function setOs(){all("[data-os]",b=>b.setAttribute("aria-pressed",b.dataset.os===os));all("[data-for]",s=>s.hidden=s.dataset.for!==os)}
@@ -91,7 +103,13 @@ $("snd").onclick=async()=>{if(!file)return;if(navigator.canShare&&navigator.canS
 let tm;$("tx").oninput=()=>{clearTimeout(tm);file=null;$("snd").disabled=true;tm=setTimeout(draw,300)};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-os],[data-pen],[data-dir]");if(!b)return;const d=b.dataset;if(d.os){os=d.os;setOs()}else if(d.pen){S.pen=d.pen;save();setPen()}else{S.dir=d.dir;save();draw()}});
 $("aa").onclick=()=>{S.k=(S.k+1)%3;save();size()};
-$("sh").onclick=()=>{$("shD").open=true;$("shD").scrollIntoView({block:"start"})};$("wa").href="https://wa.me/?text="+encodeURIComponent("書法字體安裝：把顏真卿、王羲之等六大書法家的字體裝進手機。免費。\n"+URL_);
+/* share box */
+const MSG="書法字體安裝：把顏真卿、王羲之等六大書法家的字體裝進手機。免費。",told=(m,e)=>{$("shareStatus").classList.toggle("err",!!e);$("shareStatus").textContent=m},behind=v=>all(".head,main",x=>x.inert=v),shut=()=>{$("shareDlg").hidden=true;behind(false);$("shareBtn").focus()};
+$("shareUrl").textContent=URL_;$("shareWa").href="https://wa.me/?text="+encodeURIComponent(MSG+"\n"+URL_);
+$("shareBtn").onclick=()=>{let n=false;try{n=!!navigator.share&&window.top===window}catch(e){}$("shareMore").hidden=!n;told("");$("shareDlg").hidden=false;behind(true);$("shareClose").focus()};
+$("shareClose").onclick=shut;$("shareDlg").onclick=e=>{if(e.target===e.currentTarget)shut()};document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("shareDlg").hidden)shut()});
+$("shareCopy").onclick=async()=>{try{await navigator.clipboard.writeText(URL_);told("已複製連結")}catch(x){const r=document.createRange();r.selectNodeContents($("shareUrl"));const g=getSelection();g.removeAllRanges();g.addRange(r);let ok=false;try{ok=document.execCommand("copy")}catch(e){}told(ok?"已複製連結":"複製不了，請長按上面的網址。",!ok)}};
+$("shareMore").onclick=()=>navigator.share({title:document.title,text:MSG,url:URL_}).catch(()=>{});
 $("cp").onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(URL_);b.textContent="已複製，請打開 Safari 貼上"}catch(x){b.textContent=URL_}};
 $("ownN").textContent="書法家原字的數目："+Object.values(PENS).map(p=>p.zh+" "+p.own).join("、")+"。其餘的字用同一來源的筆畫拼成。";
 /* a person's own font, wrapped in a profile on the phone itself */

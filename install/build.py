@@ -41,7 +41,7 @@ for a,b in [("rf=Math.max(38,f*.56)","rf=rl?Math.max(38,f*.56):0"),("for(const c
     assert pic.count(a)==1,a
     pic=pic.replace(a,b)
 q=qrcode.QRCode(border=2,error_correction=qrcode.constants.ERROR_CORRECT_M);q.add_data(U);q.make();M=q.get_matrix()
-qr=f'<svg viewBox="0 0 {len(M)} {len(M)}" role="img" aria-label="QR" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path fill="#1C1511" d="'+"".join(f"M{x} {y}h1v1h-1z" for y,R in enumerate(M) for x,v in enumerate(R) if v)+'"/></svg>'
+qr=f'<svg viewBox="0 0 {len(M)} {len(M)}" role="img" aria-label="QR" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path fill="#000" d="'+"".join(f"M{x} {y}h1v1h-1z" for y,R in enumerate(M) for x,v in enumerate(R) if v)+'"/></svg>'
 tpl="`"+TPL.replace("@DATA@","${data}").replace("@NAME@","${esc(name)}").replace("@ID@","${id}").replace("@U1@","${uuid()}").replace("@U2@","${uuid()}")+"`"
 h=(r/"src/page.html").read_text(encoding="utf-8");dump=lambda o:json.dumps(o,ensure_ascii=False,separators=(",",":"))
 for a,b in {"__PENS__":dump(P),'"__HAS__"':dump("".join(chr(c) for c in sorted(has) if c>32)),"__PIC__":pic,"__QR__":qr,"__TPL__":tpl}.items():
