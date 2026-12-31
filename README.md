@@ -5,13 +5,13 @@ The whole Chinese Bible in the hand of one of six masters: 颜真卿, 欧阳询,
 
 ## Files
 - `src/` template, script and data. `python3 build.py` writes `index.html` (the app) and `preview.html` (the same without the web app links).
-- `fonts/<master>-<number>.woff2`: each covers all 3,091 characters of the Bible, with upright-page punctuation (`vert`).
-- `text/cuv-4.txt`: `book|chapter|verse|last verse|text`, 31,032 lines. `[ ]` marks words the translators added. Eleven verses that this edition gives only as a note begin with （有古卷加：. Those notes are from the public-domain text at https://ebible.org/cmn-cu89t/.
+- `fonts/<master>-<number>.woff2`: each covers all 3,089 characters of the Bible, with upright-page punctuation (`vert`).
+- `text/cuv-5.txt`: `book|chapter|verse|last verse|text`, 31,032 lines. `[ ]` marks words the translators added. Eleven verses that this edition gives only as a note begin with （有古卷加：. Those notes are from the public-domain text at https://ebible.org/cmn-cu89t/.
 - `sw.js`: updates itself. No version to bump.
 
 The previous number of each font and of the text stays in the folder, for phones that still have the older page. Delete only files two versions old.
 
-**To correct a font or the text:** give the file a new number (`yan-2.woff2`, `cuv-4.txt`). Font numbers are `ver` in `src/data.json`; the text name is in `src/app.js`. Then build. Files with an old number are never fetched again by a phone that has them.
+**To correct a font or the text:** give the file a new number (`yan-2.woff2`, `cuv-5.txt`). Font numbers are `ver` in `src/data.json`; the text name is in `src/app.js`. Then build. Files with an old number are never fetched again by a phone that has them.
 
 ## Where the characters come from
 Each font takes the master's own characters first. The rest are built from strokes and parts cut from the same works. In the app, 標出哪些字不是原字 marks them.
@@ -30,7 +30,7 @@ Tokyo National Museum images: ColBase (https://colbase.nich.go.jp), cropped and 
 The fonts are still being checked, character by character.
 
 ## Bible text
-和合本, 1919, 上帝 edition, traditional characters, from midvash/bible-data. The Hong Kong Bible Society has claimed rights in Hong Kong and Macau.
+和合本, 1919, 上帝 edition, traditional characters, from midvash/bible-data. That copy uses some modern names (撒馬利亞, 呂便, 凱撒) and wording. They are set back to the older 和合本 ones (撒瑪利亞, 流便, 該撒, 儆醒, 不至滅亡), checked against two other 和合本 texts. The Hong Kong Bible Society has claimed rights in Hong Kong and Macau.
 
 ## Font installer
 
