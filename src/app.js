@@ -52,7 +52,7 @@ function draw(end){
  if(!ready)return;const pen=shown||S.pen;const[b,c,v]=S.at,fs=size(),lh=Math.round(fs*1.62),vert=S.dir==="v";$("wait").hidden=true;$("V").hidden=!vert;$("H").hidden=vert;$("pager").hidden=false;
  document.body.classList.toggle("vert",vert);const el=$(vert?"Vt":"H");$(vert?"H":"Vt").textContent="";el.classList.toggle("mark",S.mark);el.style.fontFamily=`${vert?"mark,":""}"m-${pen}","PingFang TC","Noto Serif TC",serif`;el.style.fontSize=fs+"px";el.style.lineHeight=lh+"px";
  if(vert){
-  const q=getComputedStyle($("V")),px=k=>parseFloat(q[k])||0,W=Math.min(innerWidth||360,1280)-px("paddingLeft")-px("paddingRight")-18,H=innerHeight-$("head").offsetHeight-$("pager").offsetHeight-px("paddingTop")-px("paddingBottom")-18,n=Math.max(2,Math.floor(W/lh)),h=Math.max(6,Math.floor(H/fs))*fs;step=n*lh;
+  const q=getComputedStyle($("V")),px=k=>parseFloat(q[k])||0,W=Math.min(innerWidth||360,1280)-px("paddingLeft")-px("paddingRight")-18,H=innerHeight-$("head").offsetHeight-$("pager").offsetHeight-px("paddingTop")-px("paddingBottom")-18,n=Math.max(2,Math.floor(W/lh)),h=Math.max(6,Math.floor(H/(fs*1.06)))*fs*1.06+1;step=n*lh;
   const bx=$("Vb");bx.style.width=step+2+"px";bx.style.height=h+2+"px";bx.parentNode.style.width=step+18+"px";el.style.setProperty("--lh",lh+"px");el.style.height=h+"px";el.style.minWidth=step+"px";
   el.innerHTML=html(b,c);const cols=Math.round(el.offsetWidth/lh);pages=Math.max(1,Math.ceil(cols/n));page=end?pages-1:v>1?pageOf(v):0;go(page,true)
  }else{el.innerHTML=html(b,c);scrollTo(0,0);if(v>1){const x=el.querySelector(`[data-v="${v}"]`);x&&scrollTo(0,x.getBoundingClientRect().top+scrollY-$("head").offsetHeight-30)}}
